@@ -1,0 +1,82 @@
+table Fait_Fraude
+
+	measure 'Alertes fraude' = COUNTROWS ( Fait_Fraude )
+		formatString: #,##0
+
+	measure 'Score de risque moyen' = AVERAGE ( Fait_Fraude[Score de risque] )
+		formatString: 0.0
+
+	measure 'Score de risque max' = MAX ( Fait_Fraude[Score de risque] )
+		formatString: 0
+
+	column Horodatage
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn:ss
+		summarizeBy: none
+		sourceColumn: Horodatage
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Service
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Service
+
+	column Niveau
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Niveau
+
+	column 'Type de log'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Type de log
+
+	column 'IP client'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: IP client
+
+	column Utilisateur
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Utilisateur
+
+	column 'Motif fraude'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Motif fraude
+
+	column 'Score de risque'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Score de risque
+
+	column Pays
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Pays
+
+	column Ville
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Ville
+
+	partition Fait_Fraude = m
+		mode: import
+		source =
+				let
+				    Lignes = Table.SelectRows(Staging_Logs, each List.Contains({"fraud"}, [Type de log])),
+				    Resultat = Table.SelectColumns(Lignes, {"Horodatage", "Date", "Service", "Niveau", "Type de log", "IP client", "Utilisateur", "Motif fraude", "Score de risque", "Pays", "Ville"})
+				in
+				    Resultat

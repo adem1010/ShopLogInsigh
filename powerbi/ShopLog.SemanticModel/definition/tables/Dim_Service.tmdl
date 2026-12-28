@@ -1,0 +1,23 @@
+table Dim_Service
+
+	column Service
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Service
+
+	column Domaine
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Domaine
+
+	partition Dim_Service = m
+		mode: import
+		source =
+				let
+				    Services = Table.Distinct(Table.SelectColumns(Table.SelectRows(Staging_Logs, each [Service] <> null), {"Service"})),
+				    Domaines = [#"payment-service" = "Paiement", #"order-service" = "Commandes", #"catalog-service" = "Catalogue",
+				                #"api-gateway" = "Infrastructure", database = "Infrastructure", frontend = "Front-office",
+				                #"fraud-detector" = "Sécurité"],
+				    Resultat = Table.AddColumn(Services, "Domaine", each Record.FieldOrDefault(Domaines, [Service], "Autre"), type text)
+				in
+				    Resultat

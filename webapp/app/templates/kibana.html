@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Kibana{% endblock %}
+{% block breadcrumb %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Accueil</a></li>
+  <li class="breadcrumb-item active" aria-current="page">Kibana</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+{% set dash = kibana_url ~ '/app/dashboards#/view/' ~ dashboard_id %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <h1 class="h3 mb-0">Dashboards Kibana</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ dash }}" target="_blank" rel="noopener">Ouvrir dans Kibana <i class="bi bi-box-arrow-up-right"></i></a>
+</div>
+<ul class="nav nav-tabs mb-2">
+  {% for d in dashboards %}
+  <li class="nav-item">
+    <a class="nav-link {{ 'active' if d.key == current.key }}" {% if d.key == current.key %}aria-current="page"{% endif %}
+       href="{{ url_for('main.kibana_page', d=d.key) }}"><i class="bi {{ d.icon }}"></i> {{ d.label }}</a>
+  </li>
+  {% endfor %}
+</ul>
+<div class="ratio kibana-frame border rounded">
+  <iframe src="{{ dash }}?embed=true&_g=(refreshInterval:(pause:!f,value:{{ current.refresh }}),time:(from:{{ current.time }},to:now))&show-time-filter=true"
+          title="Dashboard Kibana — {{ current.label }}" loading="lazy"></iframe>
+</div>
+{% endblock %}

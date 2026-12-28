@@ -1,0 +1,91 @@
+table Fait_Logs
+
+	measure 'Nb logs' = COUNTROWS ( Fait_Logs )
+		formatString: #,##0
+
+	measure Erreurs = CALCULATE ( COUNTROWS ( Fait_Logs ), KEEPFILTERS ( Fait_Logs[Niveau] IN { "ERROR", "CRITICAL" } ) )
+		formatString: #,##0
+
+	measure Critiques = CALCULATE ( COUNTROWS ( Fait_Logs ), KEEPFILTERS ( Fait_Logs[Niveau] = "CRITICAL" ) )
+		formatString: #,##0
+
+	measure 'Taux d''erreur' = DIVIDE ( [Erreurs], [Nb logs] )
+		formatString: 0.0 %
+
+	measure 'Utilisateurs actifs' = DISTINCTCOUNT ( Fait_Logs[Utilisateur] )
+		formatString: #,##0
+
+	measure 'Utilisateurs géolocalisés' = CALCULATE ( DISTINCTCOUNT ( Fait_Logs[Utilisateur] ), KEEPFILTERS ( NOT ISBLANK ( Fait_Logs[Pays] ) ) )
+		formatString: #,##0
+
+	column Horodatage
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn:ss
+		summarizeBy: none
+		sourceColumn: Horodatage
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Heure
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Heure
+
+	column Service
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Service
+
+	column Niveau
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Niveau
+
+	column 'Type de log'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Type de log
+
+	column Utilisateur
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Utilisateur
+
+	column Pays
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Pays
+
+	column Message
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Message
+
+	column Trace
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Trace
+
+	column Import
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Import
+
+	partition Fait_Logs = m
+		mode: import
+		source =
+				let
+				    Lignes = Staging_Logs,
+				    Resultat = Table.SelectColumns(Lignes, {"Horodatage", "Date", "Heure", "Service", "Niveau", "Type de log", "Utilisateur", "Pays", "Message", "Trace", "Import"})
+				in
+				    Resultat

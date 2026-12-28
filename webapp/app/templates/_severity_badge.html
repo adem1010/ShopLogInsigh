@@ -1,0 +1,30 @@
+{% macro severity_badge(sev) -%}
+{% set colors = {'low': 'info', 'medium': 'warning', 'high': 'orange', 'critical': 'danger'} %}
+{% set icons = {'low': 'info-circle', 'medium': 'exclamation-circle', 'high': 'exclamation-triangle', 'critical': 'x-octagon'} %}
+<span class="badge sev-{{ sev }}"><i class="bi bi-{{ icons.get(sev, 'dot') }}"></i> {{ sev }}</span>
+{%- endmacro %}
+{% macro alert_status(a) -%}
+{% set colors = {'open': 'danger', 'acknowledged': 'warning', 'resolved': 'success'} %}
+<span class="badge text-bg-{{ colors.get(a.status, 'secondary') }}">{{ {'open': 'ouverte', 'acknowledged': 'acquittée', 'resolved': 'résolue'}.get(a.status, a.status) }}</span>
+{%- endmacro %}
+{% macro alert_actions(a, snooze_choices, next_url) -%}
+<div class="d-flex flex-wrap gap-1 justify-content-end">
+  {% if a.status == 'open' %}
+  <form method="post" action="{{ url_for('alerts.acknowledge', alert_id=a._id) }}"><input type="hidden" name="next" value="{{ next_url }}">
+    <button class="btn btn-sm btn-outline-warning" title="Acquitter"><i class="bi bi-check2"></i> Acquitter</button></form>
+  {% endif %}
+  {% if a.status != 'resolved' %}
+  <form method="post" action="{{ url_for('alerts.resolve', alert_id=a._id) }}"><input type="hidden" name="next" value="{{ next_url }}">
+    <button class="btn btn-sm btn-outline-success" title="Résoudre"><i class="bi bi-check2-all"></i> Résoudre</button></form>
+  <div class="dropdown">
+    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-bell-slash"></i> Snooze</button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      {% for d in snooze_choices %}
+      <li><form method="post" action="{{ url_for('alerts.snooze', alert_id=a._id) }}"><input type="hidden" name="next" value="{{ next_url }}">
+        <input type="hidden" name="duration" value="{{ d }}"><button class="dropdown-item">{{ d }}</button></form></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{%- endmacro %}

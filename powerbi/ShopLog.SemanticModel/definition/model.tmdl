@@ -1,0 +1,23 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	discourageImplicitMeasures
+
+	annotation __PBI_TimeIntelligenceEnabled = 0
+
+	annotation PBI_QueryOrder = ["DossierDonnees", "Staging_Logs", "Staging_Rejets", "Dim_Date", "Dim_Service", "Dim_Niveau", "Dim_TypeLog", "Dim_Paiement", "Dim_Pays", "Dim_Endpoint", "Fait_Logs", "Fait_Transactions", "Fait_Incidents", "Fait_Activite", "Fait_Fraude", "Fait_Rejets"]
+
+ref table Dim_Date
+ref table Dim_Service
+ref table Dim_Niveau
+ref table Dim_TypeLog
+ref table Dim_Paiement
+ref table Dim_Pays
+ref table Dim_Endpoint
+ref table Fait_Logs
+ref table Fait_Transactions
+ref table Fait_Incidents
+ref table Fait_Activite
+ref table Fait_Fraude
+ref table Fait_Rejets

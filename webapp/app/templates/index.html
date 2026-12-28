@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% from "_level_badge.html" import level_badge %}
+{% from "_status_badge.html" import status_badge %}
+{% block title %}Accueil{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Tableau de bord</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary btn-sm" href="{{ url_for('upload.upload_page') }}"><i class="bi bi-upload"></i> Importer</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('search.search_page') }}"><i class="bi bi-search"></i> Rechercher</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('search.results_page', level=['ERROR', 'CRITICAL'], range='24h') }}"><i class="bi bi-exclamation-octagon"></i> Erreurs 24 h</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.kibana_page') }}"><i class="bi bi-graph-up"></i> Kibana</a>
+  </div>
+</div>
+
+{% if error %}<div class="alert alert-warning">{{ error }}</div>{% endif %}
+
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+  {% set cards = [
+    ('Logs indexés', data.total_logs if data else None, 'bi-database', url_for('search.results_page')),
+    ("Logs aujourd'hui", data.logs_today if data else None, 'bi-calendar-day', None),
+    ('ERROR / CRITICAL', data.errors_total if data else None, 'bi-exclamation-triangle', url_for('search.results_page', level=['ERROR', 'CRITICAL'])),
+    ('Fichiers importés', file_count, 'bi-folder2-open', url_for('upload.files_page')),
+  ] %}
+  {% for label, value, icon, link in cards %}
+  <div class="col"><div class="card h-100 stat-card"><div class="card-body">
+    <div class="small text-body-secondary"><i class="bi {{ icon }}"></i> {{ label }}</div>
+    <div class="fs-3 fw-semibold">{{ '{:,}'.format(value).replace(',', ' ') if value is not none else '—' }}</div>
+    {% if link %}<a href="{{ link }}" class="stretched-link" aria-label="Voir : {{ label }}"></a>{% endif %}
+  </div></div></div>
+  {% endfor %}
+  <div class="col"><div class="card h-100 stat-card"><div class="card-body">
+    <div class="small text-body-secondary"><i class="bi bi-cart-check"></i> Conversion du jour</div>
+    <div class="fs-3 fw-semibold">{{ data.today_kpi.conversion_rate|pct if data else '—' }}</div>
+    {% if data %}<div class="small text-body-secondary">{{ data.today_kpi.conversion_rate.numerator }} commandes / {{ data.today_kpi.conversion_rate.denominator }} sessions</div>{% endif %}
+  </div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6 mb-0">Logs par heure — dernières 24 h (UTC)</h2>
+      <div class="chart-box mt-2"><canvas id="per-hour" aria-label="Courbe du nombre de logs par heure" role="img"></canvas></div>
+      <details class="small mt-2"><summary>Voir les données</summary>
+        <table class="table table-sm mb-0"><thead><tr><th>Heure (UTC)</th><th class="text-end">Logs</th></tr></thead><tbody>
+          {% for p in (data.per_hour if data else []) %}<tr><td>{{ p.hour[:16].replace('T', ' ') }}</td><td class="text-end">{{ p.count }}</td></tr>{% endfor %}
+        </tbody></table>
+      </details>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">Derniers imports</h2>
+      <ul class="list-group list-group-flush">
+        {% for f in recent %}
+        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+          <span class="text-truncate me-2">{{ f.original_name }} <small class="text-body-secondary d-block">{{ f.uploaded_at|dt }}</small></span>
+          {{ status_badge(f.status) }}
+        </li>
+        {% else %}<li class="list-group-item px-0 text-body-secondary">Aucun import.</li>{% endfor %}
+      </ul>
+    </div></div>
+  </div>
+</div>
+
+<div class="card mt-3"><div class="card-body">
+  <h2 class="h6">Derniers logs</h2>
+  <div class="table-responsive">
+  <table class="table table-sm align-middle mb-0">
+    <thead><tr><th>Date (UTC)</th><th>Niveau</th><th>Service</th><th>Message</th></tr></thead>
+    <tbody>
+    {% for l in (data.latest if data else []) %}
+      <tr><td class="small text-nowrap">{{ l['@timestamp'][:19].replace('T', ' ') }}</td><td>{{ level_badge(l.level) }}</td>
+          <td class="small">{{ l.service }}</td><td class="text-truncate" style="max-width: 36rem">{{ l.message }}</td></tr>
+    {% else %}<tr><td colspan="4" class="text-body-secondary">Aucun log.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<script>
+(() => {
+  const points = {{ (data.per_hour if data else [])|tojson }};
+  const text2 = "#666666", grid = "rgba(0,0,0,.06)", series = "#257de0";   // reference palette, slot 1
+  new Chart(document.getElementById("per-hour"), {
+    type: "line",
+    data: {
+      labels: points.map((p) => p.hour.slice(11, 16)),
+      datasets: [{ label: "Logs", data: points.map((p) => p.count), borderColor: series, backgroundColor: series,
+                   borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, pointHitRadius: 12, tension: 0.25 }],
+    },
+    options: {
+      maintainAspectRatio: false, animation: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: { legend: { display: false },
+                 tooltip: { callbacks: { title: (items) => `${points[items[0].dataIndex].hour.slice(0, 16).replace("T", " ")} UTC`,
+                                         label: (item) => ` ${item.formattedValue} logs` } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: text2, maxTicksLimit: 8 } },
+        y: { beginAtZero: true, grid: { color: grid }, border: { display: false }, ticks: { color: text2, precision: 0 } },
+      },
+    },
+  });
+})();
+</script>
+{% endblock %}

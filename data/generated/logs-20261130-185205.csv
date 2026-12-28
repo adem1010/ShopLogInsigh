@@ -1,0 +1,11 @@
+@timestamp,level,service,log_type,message,trace_id,order_id,user_id,amount,payment_method,status,http_status,endpoint,product_id,error_code,session_id,event,client_ip,response_time_ms,db_latency_ms,reason,risk_score
+2026-11-29T19:39:57.953Z,INFO,payment-service,transaction,"Payment accepted for order ORD-220944 (100.77 EUR, apple_pay)",587ef3446f3f420c,ORD-220944,U33416,100.77,apple_pay,success,,,,,,,210.104.101.204,,,,
+2026-11-30T00:41:11.304Z,INFO,frontend,user_activity,User U19116 add_to_cart product P2891,30a900ad939b462d,,U19116,,,,,,P2891,,S00131,add_to_cart,164.59.122.58,,,,
+2026-11-30T01:56:51.348Z,WARNING,catalog-service,error,Product P8973 out of stock,89d7fd6cce774f00,,,,,,409,/api/cart,P8973,E409_OUT_OF_STOCK,,,,,,,
+2026-11-30T02:25:39.025Z,INFO,payment-service,transaction,"Payment accepted for order ORD-481913 (10.87 EUR, apple_pay)",b841d0a01fe741d6,ORD-481913,U48469,10.87,apple_pay,success,,,,,,,198.212.198.60,,,,
+2026-11-30T03:33:47.460Z,INFO,frontend,user_activity,User U89818 view product P5002,8dedf9fb4bb04f20,,U89818,,,,,,P5002,,S00066,view,36.109.250.82,,,,
+2026-11-30T06:13:32.650Z,INFO,order-service,transaction,"Payment accepted for order ORD-797229 (192.11 EUR, apple_pay)",4dcabfb7001a4a8b,ORD-797229,U25014,192.11,apple_pay,success,,,,,,,2.205.250.139,,,,
+2026-11-30T09:50:26.866Z,INFO,database,performance,/api/cart answered in 235.6 ms,7922bac282dc4c8e,,,,,,,/api/cart,,,,,,235.6,75.6,,
+2026-11-30T10:18:30.365Z,ERROR,catalog-service,error,Price mismatch for product P4853,83f4a9a948a649d0,,,,,,422,/api/users,P4853,E422_PRICE_MISMATCH,,,,,,,
+2026-11-30T12:33:35.421Z,INFO,database,performance,/api/users answered in 229.4 ms,39820cff4f774665,,,,,,,/api/users,,,,,,229.4,132.1,,
+2026-11-30T14:14:52.324Z,INFO,api-gateway,performance,/api/checkout answered in 169.0 ms,935f2b0aa1384ddc,,,,,,,/api/checkout,,,,,,169.0,23.1,,

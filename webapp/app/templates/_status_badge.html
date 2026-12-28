@@ -1,0 +1,4 @@
+{% macro status_badge(status) -%}
+{% set colors = {'received': 'secondary', 'validated': 'info', 'processing': 'warning', 'done': 'success', 'error': 'danger'} %}
+<span class="badge text-bg-{{ colors.get(status, 'secondary') }}">{{ status }}</span>
+{%- endmacro %}

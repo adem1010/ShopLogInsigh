@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Nouvelle règle' if is_new else 'Modifier la règle' }}{% endblock %}
+{% block breadcrumb %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('alerts.dashboard') }}">Alertes</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('alerts.rules_list') }}">Règles</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ 'Nouvelle' if is_new else rule.name }}</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ 'Nouvelle règle' if is_new else 'Modifier « ' ~ rule.name ~ ' »' }}</h1>
+<form method="post" class="card card-body">
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="name">Nom</label>
+      <input id="name" name="name" class="form-control" value="{{ rule.name }}" required maxlength="120"></div>
+    <div class="col-md-6"><label class="form-label" for="description">Description</label>
+      <input id="description" name="description" class="form-control" value="{{ rule.description }}"></div>
+
+    <div class="col-md-3"><label class="form-label" for="type">Type</label>
+      <select id="type" name="type" class="form-select">{% for t in R.RULE_TYPES %}<option {{ 'selected' if rule.type == t }}>{{ t }}</option>{% endfor %}</select>
+      <div class="form-text">threshold : seuil · regex : motif dans un champ · absence : aucun log</div></div>
+    <div class="col-md-3"><label class="form-label" for="metric">Métrique (threshold)</label>
+      <select id="metric" name="metric" class="form-select">{% for m in R.METRICS %}<option {{ 'selected' if rule.metric == m }}>{{ m }}</option>{% endfor %}</select>
+      <div class="form-text">count · avg (champ) · ratio (% du numérateur)</div></div>
+    <div class="col-md-3"><label class="form-label" for="field">Champ</label>
+      <input id="field" name="field" class="form-control" value="{{ rule.field or '' }}" placeholder="response_time_ms / message.raw">
+      <div class="form-text">avg : champ numérique · regex : champ texte</div></div>
+    <div class="col-md-3"><label class="form-label" for="group_by">Regrouper par (option)</label>
+      <input id="group_by" name="group_by" class="form-control" value="{{ rule.group_by or '' }}" placeholder="client_ip, product_id…"></div>
+
+    <div class="col-md-6"><label class="form-label" for="query">Requête Elasticsearch (Query DSL, JSON)</label>
+      <textarea id="query" name="query" class="form-control font-monospace small" rows="6">{{ rule.query }}</textarea></div>
+    <div class="col-md-6"><label class="form-label" for="numerator">Numérateur (ratio uniquement, JSON)</label>
+      <textarea id="numerator" name="numerator" class="form-control font-monospace small" rows="3">{{ rule.numerator }}</textarea>
+      <label class="form-label mt-2" for="pattern">Expression régulière (regex uniquement)</label>
+      <input id="pattern" name="pattern" class="form-control font-monospace" value="{{ rule.pattern or '' }}" placeholder="out of stock|price mismatch"></div>
+
+    <div class="col-6 col-md-2"><label class="form-label" for="window">Fenêtre</label>
+      <select id="window" name="window" class="form-select">{% for w in R.WINDOWS %}<option {{ 'selected' if rule.window == w }}>{{ w }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="threshold">Seuil</label>
+      <input id="threshold" name="threshold" type="number" step="any" class="form-control" value="{{ rule.threshold }}"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="min_count">Minimum de logs</label>
+      <input id="min_count" name="min_count" type="number" min="0" class="form-control" value="{{ rule.min_count or 0 }}"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="severity">Gravité</label>
+      <select id="severity" name="severity" class="form-select">{% for s in R.SEVERITIES %}<option {{ 'selected' if rule.severity == s }}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="cooldown_min">Cooldown (min)</label>
+      <input id="cooldown_min" name="cooldown_min" type="number" min="0" class="form-control" value="{{ rule.cooldown_min }}"></div>
+    <div class="col-6 col-md-2"><fieldset><legend class="form-label fs-6">Canaux</legend>
+      {% for c in R.CHANNELS %}<div class="form-check"><input class="form-check-input" type="checkbox" name="channels" value="{{ c }}" id="ch-{{ c }}" {{ 'checked' if c in selected }}>
+        <label class="form-check-label" for="ch-{{ c }}">{{ c }}</label></div>{% endfor %}</fieldset></div>
+
+    <div class="col-md-8"><label class="form-label" for="search_args">Lien « voir les logs » (filtres de recherche, JSON)</label>
+      <textarea id="search_args" name="search_args" class="form-control font-monospace small" rows="2" placeholder='{"log_type": ["transaction"], "range": "15m"}'>{{ rule.search_args }}</textarea></div>
+    <div class="col-md-4 d-flex align-items-end"><div class="form-check form-switch">
+      <input class="form-check-input" type="checkbox" role="switch" id="active" name="active" {{ 'checked' if rule.active in (True, 'on') }}>
+      <label class="form-check-label" for="active">Règle active</label></div></div>
+  </div>
+  <div class="d-flex gap-2 mt-3">
+    <button class="btn btn-primary">Enregistrer</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('alerts.rules_list') }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

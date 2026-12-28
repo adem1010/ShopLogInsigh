@@ -1,0 +1,4 @@
+{% macro level_badge(level) -%}
+{% set colors = {'DEBUG': 'light', 'INFO': 'info', 'WARNING': 'warning', 'ERROR': 'danger', 'CRITICAL': 'dark'} %}
+<span class="badge text-bg-{{ colors.get(level, 'secondary') }}">{{ level }}</span>
+{%- endmacro %}

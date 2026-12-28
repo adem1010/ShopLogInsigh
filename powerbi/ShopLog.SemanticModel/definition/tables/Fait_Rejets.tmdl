@@ -1,0 +1,41 @@
+table Fait_Rejets
+
+	measure 'Lignes rejetées' = COUNTROWS ( Fait_Rejets )
+		formatString: #,##0
+
+	column Horodatage
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn:ss
+		summarizeBy: none
+		sourceColumn: Horodatage
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Import
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Import
+
+	column 'Ligne brute'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Ligne brute
+
+	column 'Motif de rejet'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Motif de rejet
+
+	partition Fait_Rejets = m
+		mode: import
+		source =
+				let
+				    Lignes = Staging_Rejets,
+				    Resultat = Table.SelectColumns(Lignes, {"Horodatage", "Date", "Import", "Ligne brute", "Motif de rejet"})
+				in
+				    Resultat

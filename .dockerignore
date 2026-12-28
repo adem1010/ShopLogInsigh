@@ -1,0 +1,14 @@
+.git
+.venv
+.env
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+htmlcov
+.coverage
+data
+kibana
+docs
+*.md
+!README.md
+*:Zone.Identifier

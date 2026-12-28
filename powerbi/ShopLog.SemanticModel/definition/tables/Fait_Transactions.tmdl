@@ -1,0 +1,106 @@
+table Fait_Transactions
+
+	measure 'Chiffre d''affaires' = CALCULATE ( SUM ( Fait_Transactions[Montant] ), KEEPFILTERS ( Fait_Transactions[Statut] = "success" ) )
+		formatString: #,##0 €
+
+	measure Ventes = CALCULATE ( DISTINCTCOUNT ( Fait_Transactions[Commande] ), KEEPFILTERS ( Fait_Transactions[Statut] = "success" ) )
+		formatString: #,##0
+
+	measure 'Panier moyen' = DIVIDE ( [Chiffre d'affaires], [Ventes] )
+		formatString: #,##0.00 €
+
+	measure 'Paiements réussis' = CALCULATE ( COUNTROWS ( Fait_Transactions ), KEEPFILTERS ( Fait_Transactions[Statut] = "success" ) )
+		formatString: #,##0
+
+	measure 'Paiements échoués' = CALCULATE ( COUNTROWS ( Fait_Transactions ), KEEPFILTERS ( Fait_Transactions[Statut] = "failed" ) )
+		formatString: #,##0
+
+	measure Remboursements = CALCULATE ( COUNTROWS ( Fait_Transactions ), KEEPFILTERS ( Fait_Transactions[Statut] = "refunded" ) )
+		formatString: #,##0
+
+	measure 'Taux d''échec paiement' = DIVIDE ( [Paiements échoués], [Paiements réussis] + [Paiements échoués] )
+		formatString: 0.0 %
+
+	column Horodatage
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn:ss
+		summarizeBy: none
+		sourceColumn: Horodatage
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Heure
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Heure
+
+	column Service
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Service
+
+	column Niveau
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Niveau
+
+	column 'Type de log'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Type de log
+
+	column Commande
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Commande
+
+	column Utilisateur
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Utilisateur
+
+	column Montant
+		dataType: double
+		formatString: #,##0.00 €
+		summarizeBy: none
+		sourceColumn: Montant
+
+	column 'Moyen de paiement'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Moyen de paiement
+
+	column Statut
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Statut
+
+	column Pays
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Pays
+
+	column Import
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Import
+
+	partition Fait_Transactions = m
+		mode: import
+		source =
+				let
+				    Lignes = Table.SelectRows(Staging_Logs, each List.Contains({"transaction"}, [Type de log])),
+				    Resultat = Table.SelectColumns(Lignes, {"Horodatage", "Date", "Heure", "Service", "Niveau", "Type de log", "Commande", "Utilisateur", "Montant", "Moyen de paiement", "Statut", "Pays", "Import"})
+				in
+				    Resultat

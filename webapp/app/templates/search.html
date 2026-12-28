@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Recherche{% endblock %}
+{% block breadcrumb %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Accueil</a></li>
+  <li class="breadcrumb-item active" aria-current="page">Recherche</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Rechercher dans les logs</h1>
+<form id="search-form" action="{{ url_for('search.results_page') }}" method="get" class="card card-body" novalidate>
+  <div class="mb-3">
+    <label for="q" class="form-label">Texte libre</label>
+    <input id="q" name="q" type="search" class="form-control form-control-lg" value="{{ form.q }}" maxlength="500"
+           placeholder="ex. declined, ORD-123456, out of stock, /api/checkout…" autofocus>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <fieldset><legend class="form-label fs-6">Niveau</legend>
+        {% for lvl in facets.level %}
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" name="level" id="lvl-{{ lvl }}" value="{{ lvl }}" {{ 'checked' if lvl in form.level }}>
+          <label class="form-check-label" for="lvl-{{ lvl }}">{{ lvl }}</label>
+        </div>
+        {% endfor %}
+      </fieldset>
+    </div>
+    <div class="col-md-4">
+      <label for="service" class="form-label">Service</label>
+      <select id="service" name="service" class="form-select" multiple size="5">
+        {% for svc in (facets.service + form.service)|unique|sort %}
+        <option value="{{ svc }}" {{ 'selected' if svc in form.service }}>{{ svc }}</option>
+        {% endfor %}
+      </select>
+      <div class="form-text">Ctrl / ⌘ + clic pour en choisir plusieurs.</div>
+    </div>
+    <div class="col-md-4">
+      <fieldset><legend class="form-label fs-6">Type de log</legend>
+        {% for t in facets.log_type %}
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="log_type" id="lt-{{ t }}" value="{{ t }}" {{ 'checked' if t in form.log_type }}>
+          <label class="form-check-label" for="lt-{{ t }}">{{ t }}</label>
+        </div>
+        {% endfor %}
+      </fieldset>
+    </div>
+  </div>
+  <div class="row g-3 mt-1 align-items-end">
+    <div class="col-md-3">
+      <label for="range" class="form-label">Période</label>
+      <select id="range" name="range" class="form-select">
+        <option value="">Personnalisée</option>
+        {% for r in ranges %}<option value="{{ r }}" {{ 'selected' if form.range == r }}>Dernières {{ r }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="start" class="form-label">Début (UTC)</label>
+      <input id="start" name="start" type="datetime-local" step="1" class="form-control" value="{{ form.start[:19] }}">
+    </div>
+    <div class="col-md-3">
+      <label for="end" class="form-label">Fin (UTC)</label>
+      <input id="end" name="end" type="datetime-local" step="1" class="form-control" value="{{ form.end[:19] }}">
+      <div class="invalid-feedback">La fin doit être postérieure au début.</div>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button id="btn-search" type="submit" class="btn btn-primary flex-grow-1">
+        <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Rechercher
+      </button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('search.search_page') }}">Réinitialiser</a>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const form = document.getElementById("search-form");
+  const range = document.getElementById("range"), start = document.getElementById("start"), end = document.getElementById("end");
+  const sync = () => { start.disabled = end.disabled = Boolean(range.value); };
+  range.addEventListener("change", sync); sync();
+  form.addEventListener("submit", (e) => {
+    end.classList.remove("is-invalid");
+    if (!range.value && start.value && end.value && end.value < start.value) {   // RG-18 (also checked server-side)
+      e.preventDefault(); end.classList.add("is-invalid"); return;
+    }
+    // drop empty parameters to keep shareable URLs short
+    [...form.elements].forEach((el) => { if (el.name && !el.value) el.disabled = true; });
+    const btn = document.getElementById("btn-search");
+    btn.disabled = true; btn.querySelector(".spinner-border").classList.remove("d-none");
+  });
+  window.addEventListener("pageshow", () => {   // back button: re-enable the form
+    [...form.elements].forEach((el) => { el.disabled = false; }); sync();
+    const btn = document.getElementById("btn-search"); btn.disabled = false; btn.querySelector(".spinner-border").classList.add("d-none");
+  });
+})();
+</script>
+{% endblock %}

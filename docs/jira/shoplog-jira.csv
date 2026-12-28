@@ -1,0 +1,188 @@
+Work item ID,Work type,Parent,Summary,Description,Status,Priority,Labels,Labels
+1,Epic,,Sprint 1 — Cadrer et concevoir,"Objectif : dépôt initialisé, conception validée, backlog prêt.
+Fin de sprint : arborescence en place, backlog validé.",En cours,Medium,sprint-1,
+2,Task,1,Créer l'arborescence ci-dessus (dossiers vides avec .gitkeep) et un README de base,Créer l'arborescence ci-dessus (dossiers vides avec .gitkeep) et un README de base,Terminé,Medium,sprint-1,
+3,Task,1,.env.example avec toutes les variables (voir liste en annexe),.env.example avec toutes les variables (voir liste en annexe),Terminé,Medium,sprint-1,
+4,Task,1,"Vérifier ports libres (9200, 5601, 27017, 6379, 8000, 8080) et mémoire disponible ; documenter dans le README","Vérifier ports libres (9200, 5601, 27017, 6379, 8000, 8080) et mémoire disponible ; documenter dans le README",Terminé,Medium,sprint-1,
+5,Task,1,Rédiger docs/architecture.md (schéma des conteneurs + flux) — à partir du cahier des charges,Rédiger docs/architecture.md (schéma des conteneurs + flux) — à partir du cahier des charges,Terminé,Medium,sprint-1,
+6,Task,1,"Hors code (manuel) : maquettes Figma des 5 pages, diagramme de cas d'utilisation, backlog Jira US-01 à US-14 — en cours : import Jira du planning prêt (docs/jira/shoplog-jira.csv) ; reste maquettes,…","Hors code (manuel) : maquettes Figma des 5 pages, diagramme de cas d'utilisation, backlog Jira US-01 à US-14 — en cours : import Jira du planning prêt (docs/jira/shoplog-jira.csv) ; reste maquettes, cas d'utilisation, stories US-01 à US-14",En cours,Medium,sprint-1,
+7,Epic,,Sprint 2 — Importer et indexer (P0),"Objectif : un fichier importé depuis l'interface est visible dans Kibana.
+Stories : US-01, US-02, US-03, US-08.
+Fin de sprint : docker compose up sur machine propre → upload → logs visibles dans Kibana.",Terminé,High,sprint-2,
+8,Task,7,"docker-compose.yml : elasticsearch, logstash, kibana, mongodb, redis, webapp sur un réseau bridge shoplog-net","Section : Infrastructure
+docker-compose.yml : elasticsearch, logstash, kibana, mongodb, redis, webapp sur un réseau bridge shoplog-net",Terminé,High,sprint-2,infrastructure
+9,Task,7,"Volumes persistants : es-data, mongo-data, redis-data ; volume partagé ./data/uploads monté dans webapp et logstash","Section : Infrastructure
+Volumes persistants : es-data, mongo-data, redis-data ; volume partagé ./data/uploads monté dans webapp et logstash",Terminé,High,sprint-2,infrastructure
+10,Task,7,"Heap Elasticsearch limité (ES_JAVA_OPTS=-Xms1g -Xmx1g), Logstash -Xms512m -Xmx512m","Section : Infrastructure
+Heap Elasticsearch limité (ES_JAVA_OPTS=-Xms1g -Xmx1g), Logstash -Xms512m -Xmx512m",Terminé,High,sprint-2,infrastructure
+11,Task,7,"Health checks : ES (_cluster/health), Kibana (/api/status), Mongo (ping), Redis (PING), webapp (/health)","Section : Infrastructure
+Health checks : ES (_cluster/health), Kibana (/api/status), Mongo (ping), Redis (PING), webapp (/health)",Terminé,High,sprint-2,infrastructure
+12,Task,7,depends_on avec condition: service_healthy,"Section : Infrastructure
+depends_on avec condition: service_healthy",Terminé,High,sprint-2,infrastructure
+13,Task,7,"webapp/Dockerfile multi-stage sur python:3.11-slim, port 8000, Gunicorn + Eventlet","Section : Infrastructure
+webapp/Dockerfile multi-stage sur python:3.11-slim, port 8000, Gunicorn + Eventlet",Terminé,High,sprint-2,infrastructure
+14,Task,7,"scripts/generate_logs.py : génère CSV et JSON pour les 5 log_type, paramètres --count, --format, --start, --payment-failure-rate, --seed (totaux reproductibles)","Section : Données de test
+scripts/generate_logs.py : génère CSV et JSON pour les 5 log_type, paramètres --count, --format, --start, --payment-failure-rate, --seed (totaux reproductibles)",Terminé,High,sprint-2,donnees-de-test
+15,Task,7,"Fichiers dans data/samples/ : orders_valid.csv (1 000 lignes), mixed_95_5.csv (95 valides / 5 invalides), malformed.json, payments_180_18.json (180 paiements dont 18 refusés)","Section : Données de test
+Fichiers dans data/samples/ : orders_valid.csv (1 000 lignes), mixed_95_5.csv (95 valides / 5 invalides), malformed.json, payments_180_18.json (180 paiements dont 18 refusés)",Terminé,High,sprint-2,donnees-de-test
+16,Task,7,elasticsearch/logs-ecommerce-template.json (mapping ci-dessus) + scripts/init_es.py exécuté au démarrage de la webapp,"Section : Elasticsearch + Logstash
+elasticsearch/logs-ecommerce-template.json (mapping ci-dessus) + scripts/init_es.py exécuté au démarrage de la webapp",Terminé,High,sprint-2,elasticsearch-logstash
+17,Task,7,"logstash/pipeline/csv.conf : file input sur /uploads/*.csv, csv, date, mutate (types), geoip, tag _parsefailure → index logs-errors","Section : Elasticsearch + Logstash
+logstash/pipeline/csv.conf : file input sur /uploads/*.csv, csv, date, mutate (types), geoip, tag _parsefailure → index logs-errors",Terminé,High,sprint-2,elasticsearch-logstash
+18,Task,7,logstash/pipeline/json.conf : idem pour *.json (codec json_lines ou json),"Section : Elasticsearch + Logstash
+logstash/pipeline/json.conf : idem pour *.json (codec json_lines ou json)",Terminé,High,sprint-2,elasticsearch-logstash
+19,Task,7,Ajouter le champ file_id (extrait du nom de fichier) à chaque document pour relier logs ↔ import,"Section : Elasticsearch + Logstash
+Ajouter le champ file_id (extrait du nom de fichier) à chaque document pour relier logs ↔ import",Terminé,High,sprint-2,elasticsearch-logstash
+20,Task,7,"sincedb_path => ""/dev/null"" en dev","Section : Elasticsearch + Logstash
+sincedb_path => ""/dev/null"" en dev",Terminé,High,sprint-2,elasticsearch-logstash
+21,Task,7,"Factory Flask, connexions ES / Mongo / Redis avec test au démarrage et erreurs claires","Section : Webapp — upload
+Factory Flask, connexions ES / Mongo / Redis avec test au démarrage et erreurs claires",Terminé,High,sprint-2,webapp-upload
+22,Task,7,"POST /upload : contrôle extension (csv/json/txt), taille ≤ MAX_UPLOAD_MB, structure (colonnes CSV requises, JSON valide)","Section : Webapp — upload
+POST /upload : contrôle extension (csv/json/txt), taille ≤ MAX_UPLOAD_MB, structure (colonnes CSV requises, JSON valide)",Terminé,High,sprint-2,webapp-upload
+23,Task,7,Prévisualisation des 10 premières lignes avant confirmation,"Section : Webapp — upload
+Prévisualisation des 10 premières lignes avant confirmation",Terminé,High,sprint-2,webapp-upload
+24,Task,7,Empreinte SHA-256 → détection des doublons (RG-06),"Section : Webapp — upload
+Empreinte SHA-256 → détection des doublons (RG-06)",Terminé,High,sprint-2,webapp-upload
+25,Task,7,Enregistrement dans Mongo files (status: received → validated → processing → done / error),"Section : Webapp — upload
+Enregistrement dans Mongo files (status: received → validated → processing → done / error)",Terminé,High,sprint-2,webapp-upload
+26,Task,7,Copie dans data/uploads/<file_id>.<ext> après validation,"Section : Webapp — upload
+Copie dans data/uploads/<file_id>.<ext> après validation",Terminé,High,sprint-2,webapp-upload
+27,Task,7,"Tâche de suivi : compte les docs ES par file_id, passe à done seulement quand le compte est stable (RG-05), error après délai max","Section : Webapp — upload
+Tâche de suivi : compte les docs ES par file_id, passe à done seulement quand le compte est stable (RG-05), error après délai max",Terminé,High,sprint-2,webapp-upload
+28,Task,7,"Page Upload : drag & drop, barre de progression, messages succès/erreur, liste des imports récents","Section : Webapp — upload
+Page Upload : drag & drop, barre de progression, messages succès/erreur, liste des imports récents",Terminé,High,sprint-2,webapp-upload
+29,Task,7,"Page Fichiers : nom, date, taille, statut, nb indexés, nb rejetés ; tri, pagination, filtres statut/date","Section : Webapp — upload
+Page Fichiers : nom, date, taille, statut, nb indexés, nb rejetés ; tri, pagination, filtres statut/date",Terminé,High,sprint-2,webapp-upload
+30,Task,7,"pytest : validation (extension, taille, colonnes, JSON malformé), calcul SHA-256","Section : Tests
+pytest : validation (extension, taille, colonnes, JSON malformé), calcul SHA-256",Terminé,High,sprint-2,tests
+31,Task,7,T-01 : orders_valid.csv → 1 000 docs en < 10 s,"Section : Tests
+T-01 : orders_valid.csv → 1 000 docs en < 10 s",Terminé,High,sprint-2,tests
+32,Task,7,"T-02 : malformed.json → refus, 0 doc","Section : Tests
+T-02 : malformed.json → refus, 0 doc",Terminé,High,sprint-2,tests
+33,Task,7,"T-03 : mixed_95_5.csv → 95 indexés, 5 rejetés","Section : Tests
+T-03 : mixed_95_5.csv → 95 indexés, 5 rejetés",Terminé,High,sprint-2,tests
+34,Epic,,Sprint 3 — Rechercher et explorer (P0),"Objectif : parcours d'investigation complet.
+Stories : US-04, US-05, US-07.
+Fin de sprint : recherche → détail → export CSV → retrouvée dans l'historique.",Terminé,High,sprint-3,
+35,Task,34,"services/search.py : construction Query DSL (texte libre multi_match, filtres level, service, log_type, plage @timestamp), tri, pagination (from/size, 50 par page)","services/search.py : construction Query DSL (texte libre multi_match, filtres level, service, log_type, plage @timestamp), tri, pagination (from/size, 50 par page)",Terminé,High,sprint-3,
+36,Task,34,Validation des dates : fin < début → erreur sans requête ES (RG-18),Validation des dates : fin < début → erreur sans requête ES (RG-18),Terminé,High,sprint-3,
+37,Task,34,"Page Recherche : barre texte, filtres, date picker, boutons Rechercher / Réinitialiser, spinner","Page Recherche : barre texte, filtres, date picker, boutons Rechercher / Réinitialiser, spinner",Terminé,High,sprint-3,
+38,Task,34,"Page Résultats : DataTables (Date, Niveau, Service, Message, Actions), tri, total, modal de détail (document JSON complet), filtres conservés entre pages (RG-19)","Page Résultats : DataTables (Date, Niveau, Service, Message, Actions), tri, total, modal de détail (document JSON complet), filtres conservés entre pages (RG-19)",Terminé,High,sprint-3,
+39,Task,34,Export CSV qui respecte exactement les filtres actifs (RG-20),Export CSV qui respecte exactement les filtres actifs (RG-20),Terminé,High,sprint-3,
+40,Task,34,Historique : chaque recherche enregistrée dans Mongo searches ; page Historique avec relance d'une recherche,Historique : chaque recherche enregistrée dans Mongo searches ; page Historique avec relance d'une recherche,Terminé,High,sprint-3,
+41,Task,34,"API REST : GET /api/v1/logs, GET /api/v1/logs/<id>, GET /api/v1/files, GET /api/v1/stats, GET /api/v1/search","API REST : GET /api/v1/logs, GET /api/v1/logs/<id>, GET /api/v1/files, GET /api/v1/stats, GET /api/v1/search",Terminé,High,sprint-3,
+42,Task,34,"Documentation Swagger (APIFlask : /api/docs, /api/openapi.json)","Documentation Swagger (APIFlask : /api/docs, /api/openapi.json)",Terminé,High,sprint-3,
+43,Task,34,"Tests : T-04 (filtre payment-service + ERROR sur 24 h), T-05 (export = résultats affichés), tests API avec ES mocké","Tests : T-04 (filtre payment-service + ERROR sur 24 h), T-05 (export = résultats affichés), tests API avec ES mocké",Terminé,High,sprint-3,
+44,Epic,,Sprint 4 — Analyser et visualiser (P0),"Objectif : socle 15/20 démontrable.
+Story : US-06.
+Fin de sprint (jalon) : toutes les exigences obligatoires démontrables.",En cours,High,sprint-4,
+45,Task,44,"services/kpi.py (agrégations ES), en respectant les règles métier :","services/kpi.py (agrégations ES), en respectant les règles métier :
+- [x] Taux de conversion = commandes success / sessions uniques (RG-07, RG-08)
+- [x] Taux d'abandon de panier = sessions avec add_to_cart sans checkout sous 30 min / sessions avec add_to_cart (RG-10)
+- [x] Taux d'erreur de paiement = failed / tentatives (remboursements exclus, RG-09)
+- [x] Temps moyen de traitement des commandes (response_time_ms sur /api/orders)
+- [x] Erreurs par service
+- [x] Pas de dénominateur → N/A, jamais 0 % (RG-12)",Terminé,High,sprint-4,
+46,Task,44,"Page d'accueil : cartes (total logs, logs du jour, ERROR/CRITICAL, fichiers, taux de conversion du jour), courbe Chart.js des logs/heure, tableau des derniers logs, liens rapides","Page d'accueil : cartes (total logs, logs du jour, ERROR/CRITICAL, fichiers, taux de conversion du jour), courbe Chart.js des logs/heure, tableau des derniers logs, liens rapides",Terminé,High,sprint-4,
+47,Task,44,"Kibana : index pattern logs-ecommerce-* ; 3 visualisations (transactions/heure en ligne, erreurs par type en camembert, top 10 produits en erreur en barres) ; 1 dashboard avec filtre temporel et…","Kibana : index pattern logs-ecommerce-* ; 3 visualisations (transactions/heure en ligne, erreurs par type en camembert, top 10 produits en erreur en barres) ; 1 dashboard avec filtre temporel et refresh auto — importés et valides via l'API ; rendu à vérifier visuellement",En cours,High,sprint-4,
+48,Task,44,Export du dashboard → kibana/export.ndjson + script ou procédure d'import dans le README,Export du dashboard → kibana/export.ndjson + script ou procédure d'import dans le README,Terminé,High,sprint-4,
+49,Task,44,Page Kibana dans la webapp (iframe) + lien dans la navbar,Page Kibana dans la webapp (iframe) + lien dans la navbar,Terminé,High,sprint-4,
+50,Task,44,"Layout : navbar, footer, breadcrumb, messages flash, page 404, responsive (desktop, tablette, mobile) — en place ; rendu à vérifier dans un navigateur","Layout : navbar, footer, breadcrumb, messages flash, page 404, responsive (desktop, tablette, mobile) — en place ; rendu à vérifier dans un navigateur",En cours,High,sprint-4,
+51,Task,44,Test T-06 : payments_180_18.json → taux d'échec 10 % (GET /api/v1/kpi ; page web KPI retirée à la demande),Test T-06 : payments_180_18.json → taux d'échec 10 % (GET /api/v1/kpi ; page web KPI retirée à la demande),Terminé,High,sprint-4,
+52,Task,44,Test T-07 : docker compose down puis up → index et historique conservés,Test T-07 : docker compose down puis up → index et historique conservés,Terminé,High,sprint-4,
+53,Task,44,"Export des logs (scripts/export_powerbi.py) et projet Power BI en étoile (scripts/build_powerbi.py, powerbi/), captures dans docs/captures/","Section : Ajouts hors plan initial — Power BI
+Export des logs (scripts/export_powerbi.py) et projet Power BI en étoile (scripts/build_powerbi.py, powerbi/), captures dans docs/captures/",Terminé,High,sprint-4,ajouts-hors-plan-initial-power-bi
+54,Epic,,Sprint 5 — Sécuriser et alerter (P1 + module G),"Objectif : une alerte est déclenchée par un pic d'erreurs de paiement.
+Stories : US-09, US-10, US-11, US-12.
+Fin de sprint : démo du pic de paiements → alerte → Slack → acquittement → résolution.",Terminé,Medium,sprint-5,
+55,Task,54,"Flask-Login, collection users (mot de passe haché bcrypt), rôles user / admin, sessions dans Redis","Section : P1 — rôles et cache (à faire en premier)
+Flask-Login, collection users (mot de passe haché bcrypt), rôles user / admin, sessions dans Redis",Terminé,Medium,sprint-5,p1-roles-et-cache
+56,Task,54,Décorateur @admin_required ; T-08 : un user sur la gestion des règles → 403,"Section : P1 — rôles et cache (à faire en premier)
+Décorateur @admin_required ; T-08 : un user sur la gestion des règles → 403",Terminé,Medium,sprint-5,p1-roles-et-cache
+57,Task,54,"Cache Redis des recherches : clé cache:search:<hash des critères + user>, TTL 60 s (RG-24 : jamais partagé entre utilisateurs)","Section : P1 — rôles et cache (à faire en premier)
+Cache Redis des recherches : clé cache:search:<hash des critères + user>, TTL 60 s (RG-24 : jamais partagé entre utilisateurs)",Terminé,Medium,sprint-5,p1-roles-et-cache
+58,Task,54,Rate limiting : 100 requêtes/min/utilisateur (ratelimit:<user>:<minute>),"Section : P1 — rôles et cache (à faire en premier)
+Rate limiting : 100 requêtes/min/utilisateur (ratelimit:<user>:<minute>)",Terminé,Medium,sprint-5,p1-roles-et-cache
+59,Task,54,"Collection alert_rules : nom, description, type (threshold, regex, absence), requête ES, fenêtre (5m/15m/1h/24h), seuil, gravité (low/medium/high/critical), cooldown (défaut 15 min), canaux, actif","Section : Module G — alerting
+Collection alert_rules : nom, description, type (threshold, regex, absence), requête ES, fenêtre (5m/15m/1h/24h), seuil, gravité (low/medium/high/critical), cooldown (défaut 15 min), canaux, actif",Terminé,Medium,sprint-5,module-g-alerting
+60,Task,54,Règles par défaut (seed) :,"Section : Module G — alerting
+Règles par défaut (seed) :
+- [x] Pic d'erreurs de paiement : taux failed > 10 % sur 5 min → critical
+- [x] Erreurs serveur : > 50 logs http_status 5xx sur 5 min → high
+- [x] API lente : moyenne response_time_ms sur /api/checkout > 2 000 ms sur 15 min → medium
+- [x] Silence des commandes : 0 log transaction sur 15 min → high
+- [x] Suspicion de fraude : > 5 paiements refusés pour une même client_ip sur 15 min → high
+- [x] Produit défectueux : regex out of stock|price mismatch sur un même product_id > 20 fois en 1 h → low",Terminé,Medium,sprint-5,module-g-alerting
+61,Task,54,"Pages admin : liste, création, édition, activation ; bouton « Tester » (exécution sur les dernières 24 h, nombre de déclenchements simulés)","Section : Module G — alerting
+Pages admin : liste, création, édition, activation ; bouton « Tester » (exécution sur les dernières 24 h, nombre de déclenchements simulés)",Terminé,Medium,sprint-5,module-g-alerting
+62,Task,54,"Conteneur alert_worker (APScheduler, toutes les 60 s) ajouté au docker-compose.yml","Section : Module G — alerting
+Conteneur alert_worker (APScheduler, toutes les 60 s) ajouté au docker-compose.yml",Terminé,Medium,sprint-5,module-g-alerting
+63,Task,54,Silencing : une seule alerte ouverte par règle ; un nouveau dépassement incrémente son compteur (RG-13),"Section : Module G — alerting
+Silencing : une seule alerte ouverte par règle ; un nouveau dépassement incrémente son compteur (RG-13)",Terminé,Medium,sprint-5,module-g-alerting
+64,Task,54,"Cooldown après résolution (RG-14), snooze 30 min / 1 h / 4 h (RG-15)","Section : Module G — alerting
+Cooldown après résolution (RG-14), snooze 30 min / 1 h / 4 h (RG-15)",Terminé,Medium,sprint-5,module-g-alerting
+65,Task,54,"Collection alerts : règle, gravité, statut (open/acknowledged/resolved), niveau d'escalade, dates, commentaires","Section : Module G — alerting
+Collection alerts : règle, gravité, statut (open/acknowledged/resolved), niveau d'escalade, dates, commentaires",Terminé,Medium,sprint-5,module-g-alerting
+66,Task,54,"Notifications : webhook Slack et Discord (payload JSON), e-mail SMTP (template HTML + lien vers la recherche filtrée) ; 3 tentatives avec délai croissant","Section : Module G — alerting
+Notifications : webhook Slack et Discord (payload JSON), e-mail SMTP (template HTML + lien vers la recherche filtrée) ; 3 tentatives avec délai croissant",Terminé,Medium,sprint-5,module-g-alerting
+67,Task,54,"Escalade : niveau 2 si non acquittée après 15 min, niveau 3 après 1 h + gravité relevée (RG-16)","Section : Module G — alerting
+Escalade : niveau 2 si non acquittée après 15 min, niveau 3 après 1 h + gravité relevée (RG-16)",Terminé,Medium,sprint-5,module-g-alerting
+68,Task,54,Publication de chaque nouvelle alerte sur le canal Redis alerts:new (utilisé au sprint 6),"Section : Module G — alerting
+Publication de chaque nouvelle alerte sur le canal Redis alerts:new (utilisé au sprint 6)",Terminé,Medium,sprint-5,module-g-alerting
+69,Task,54,"Dashboard des alertes : actives, historique, alertes/jour, top 10 règles, MTTR ; actions Acknowledge / Resolve / Snooze / commentaire","Section : Module G — alerting
+Dashboard des alertes : actives, historique, alertes/jour, top 10 règles, MTTR ; actions Acknowledge / Resolve / Snooze / commentaire",Terminé,Medium,sprint-5,module-g-alerting
+70,Task,54,Option --payment-failure-rate 0.3 dans le générateur pour la démo,"Section : Module G — alerting
+Option --payment-failure-rate 0.3 dans le générateur pour la démo",Terminé,Medium,sprint-5,module-g-alerting
+71,Task,54,"Tests pytest : évaluation de chaque type de règle, silencing, cooldown, escalade (horloge mockée)","Section : Module G — alerting
+Tests pytest : évaluation de chaque type de règle, silencing, cooldown, escalade (horloge mockée)",Terminé,Medium,sprint-5,module-g-alerting
+72,Task,54,T-09 : 30 % de paiements refusés sur 5 min → alerte critical + Slack en < 2 min,"Section : Module G — alerting
+T-09 : 30 % de paiements refusés sur 5 min → alerte critical + Slack en < 2 min",Terminé,Medium,sprint-5,module-g-alerting
+73,Task,54,"T-10 : dépassement maintenu 20 min → une seule alerte, pas de notification en double (test à horloge simulée + vérification live sur 2 cycles)","Section : Module G — alerting
+T-10 : dépassement maintenu 20 min → une seule alerte, pas de notification en double (test à horloge simulée + vérification live sur 2 cycles)",Terminé,Medium,sprint-5,module-g-alerting
+74,Epic,,Sprint 6 — Passer au temps réel (module H),"Objectif : flux live et alertes affichées sans rechargement.
+Stories : US-13, US-14.
+Fin de sprint (jalon) : modules G et H démontrables ensemble.
+Plan B si retard : réduire le module H à Live Logs + indicateur de connexion.",En cours,Medium,sprint-6,
+75,Task,74,"Ingestion temps réel par Kafka : logstash/pipeline/kafka-logs.conf, mêmes contrôles que le JSON, déclaré dans pipelines.yml (remplace stream.conf HTTP + Redis prévu au départ)","Ingestion temps réel par Kafka : logstash/pipeline/kafka-logs.conf, mêmes contrôles que le JSON, déclaré dans pipelines.yml (remplace stream.conf HTTP + Redis prévu au départ)",Terminé,Medium,sprint-6,
+76,Task,74,"Simulateur de trafic streaming/producer.py vers Kafka : --rate, --failure-rate, incidents payment / fraud / slow-api / outage (remplace scripts/traffic_simulator.py)","Simulateur de trafic streaming/producer.py vers Kafka : --rate, --failure-rate, incidents payment / fraud / slow-api / outage (remplace scripts/traffic_simulator.py)",Terminé,Medium,sprint-6,
+77,Task,74,"Relais temps réel : la webapp s'abonne à ecommerce:events et alerts:new (thread de fond) et émet via Socket.IO (new_log, new_alert, metrics) — fait pour alerts:new → new_alert ; reste les logs du…","Relais temps réel : la webapp s'abonne à ecommerce:events et alerts:new (thread de fond) et émet via Socket.IO (new_log, new_alert, metrics) — fait pour alerts:new → new_alert ; reste les logs du flux Kafka (new_log, metrics)",En cours,Medium,sprint-6,
+78,Task,74,Indicateur connecté / déconnecté ; reconnexion automatique toutes les 5 s (RG-21),Indicateur connecté / déconnecté ; reconnexion automatique toutes les 5 s (RG-21),Terminé,Medium,sprint-6,
+79,Task,74,"Métriques live (calcul côté serveur, émission chaque seconde) : logs/s, erreurs/min, commandes/min, CA de l'heure (€), sessions actives","Métriques live (calcul côté serveur, émission chaque seconde) : logs/s, erreurs/min, commandes/min, CA de l'heure (€), sessions actives",À faire,Medium,sprint-6,
+80,Task,74,"Courbe Chart.js glissante sur 5 min, mise à jour par push (pas de polling)","Courbe Chart.js glissante sur 5 min, mise à jour par push (pas de polling)",À faire,Medium,sprint-6,
+81,Task,74,Détection de pic : requêtes/min > 2 × moyenne de l'heure précédente → bandeau sur la page (RG-20),Détection de pic : requêtes/min > 2 × moyenne de l'heure précédente → bandeau sur la page (RG-20),À faire,Medium,sprint-6,
+82,Task,74,"Page Live Logs : flux style tail -f, scroll auto, filtres live (niveau, service, log_type), Pause / Reprendre (compteurs continuent, RG-19), tampon de 500 lignes (RG-18), couleur par niveau","Page Live Logs : flux style tail -f, scroll auto, filtres live (niveau, service, log_type), Pause / Reprendre (compteurs continuent, RG-19), tampon de 500 lignes (RG-18), couleur par niveau",À faire,Medium,sprint-6,
+83,Task,74,"Alertes visuelles : Notification API HTML5, badge dans le titre de l'onglet, son désactivable, sur new_alert critical/high","Alertes visuelles : Notification API HTML5, badge dans le titre de l'onglet, son désactivable, sur new_alert critical/high",Terminé,Medium,sprint-6,
+84,Task,74,"T-11 : simulateur à 50 év./s → affichage < 1 s, tampon limité à 500 lignes","T-11 : simulateur à 50 év./s → affichage < 1 s, tampon limité à 500 lignes",À faire,Medium,sprint-6,
+85,Task,74,T-12 : redémarrage du conteneur webapp → indicateur rouge puis reconnexion,T-12 : redémarrage du conteneur webapp → indicateur rouge puis reconnexion,À faire,Medium,sprint-6,
+86,Task,74,"Kafka (mode KRaft), kafka-init (topics ecommerce-logs et ml-scores) et kafka-ui optionnel dans docker-compose.yml","Section : Ajouts hors plan initial — streaming et ML
+Kafka (mode KRaft), kafka-init (topics ecommerce-logs et ml-scores) et kafka-ui optionnel dans docker-compose.yml",Terminé,Medium,sprint-6,ajouts-hors-plan-initial-streaming-et-ml
+87,Task,74,"Détection d'anomalies par lots : ml/detect_anomalies.py (Isolation Forest, fenêtres de 15 min)","Section : Ajouts hors plan initial — streaming et ML
+Détection d'anomalies par lots : ml/detect_anomalies.py (Isolation Forest, fenêtres de 15 min)",Terminé,Medium,sprint-6,ajouts-hors-plan-initial-streaming-et-ml
+88,Task,74,"Détection d'anomalies sur le flux : streaming/stream_ml.py (fenêtres de 15 s), modèle dédié, alertes dans /alerts, tests dans streaming/tests/","Section : Ajouts hors plan initial — streaming et ML
+Détection d'anomalies sur le flux : streaming/stream_ml.py (fenêtres de 15 s), modèle dédié, alertes dans /alerts, tests dans streaming/tests/",Terminé,Medium,sprint-6,ajouts-hors-plan-initial-streaming-et-ml
+89,Task,74,"Dashboard Kibana « ML temps réel (Kafka) » : kibana/ml-stream.ndjson, logstash/pipeline/kafka-ml.conf","Section : Ajouts hors plan initial — streaming et ML
+Dashboard Kibana « ML temps réel (Kafka) » : kibana/ml-stream.ndjson, logstash/pipeline/kafka-ml.conf",Terminé,Medium,sprint-6,ajouts-hors-plan-initial-streaming-et-ml
+90,Epic,,Sprint 7 — Tester et livrer,Objectif : version finale et dossier de soutenance.,En cours,Medium,sprint-7,
+91,Task,90,"Rejouer T-01 à T-12 et consigner les résultats dans docs/tests.md — en cours : T-01 à T-10 validés (26 et 30/11/2026) ; reste T-11, T-12 et la relecture finale","Rejouer T-01 à T-12 et consigner les résultats dans docs/tests.md — en cours : T-01 à T-10 validés (26 et 30/11/2026) ; reste T-11, T-12 et la relecture finale",En cours,Medium,sprint-7,
+92,Task,90,Couverture pytest ≥ 60 % sur services/ et alert_worker/ ; rapport HTML htmlcov/,Couverture pytest ≥ 60 % sur services/ et alert_worker/ ; rapport HTML htmlcov/,À faire,Medium,sprint-7,
+93,Task,90,"Mesures : temps de recherche sur 1 M de logs (cible < 2 s), avec et sans cache","Mesures : temps de recherche sur 1 M de logs (cible < 2 s), avec et sans cache",À faire,Medium,sprint-7,
+94,Task,90,"Tests navigateurs (Chrome, Firefox, Safari) et responsive","Tests navigateurs (Chrome, Firefox, Safari) et responsive",À faire,Medium,sprint-7,
+95,Task,90,"Nettoyage : code mort, prints de debug, TODO","Nettoyage : code mort, prints de debug, TODO",À faire,Medium,sprint-7,
+96,Task,90,"README final : prérequis, installation, .env, démarrage/arrêt, import Kibana, lancement du simulateur, comptes de démo, temps de démarrage estimé","README final : prérequis, installation, .env, démarrage/arrêt, import Kibana, lancement du simulateur, comptes de démo, temps de démarrage estimé",Terminé,Medium,sprint-7,
+97,Task,90,"Hors code (manuel) : documentation PDF (15–25 pages), slides (15–20), vidéo de démo, bilan Jira — en cours : PDF et rapport Word présents dans docs/ ; reste slides, vidéo, bilan Jira","Hors code (manuel) : documentation PDF (15–25 pages), slides (15–20), vidéo de démo, bilan Jira — en cours : PDF et rapport Word présents dans docs/ ; reste slides, vidéo, bilan Jira",En cours,Medium,sprint-7,
+98,Task,90,git init à la racine du projet,"Section : Git — dernière étape (à faire uniquement quand tout le reste est terminé)
+git init à la racine du projet",Terminé,Medium,sprint-7,git-derniere-etape
+99,Task,90,".gitignore : __pycache__/, *.pyc, .venv/, .env, data/uploads/* (garder .gitkeep), htmlcov/, .pytest_cache/, .coverage","Section : Git — dernière étape (à faire uniquement quand tout le reste est terminé)
+.gitignore : __pycache__/, *.pyc, .venv/, .env, data/uploads/* (garder .gitkeep), htmlcov/, .pytest_cache/, .coverage",Terminé,Medium,sprint-7,git-derniere-etape
+100,Task,90,Vérifier qu'aucun secret n'est suivi : git status ne doit pas lister .env,"Section : Git — dernière étape (à faire uniquement quand tout le reste est terminé)
+Vérifier qu'aucun secret n'est suivi : git status ne doit pas lister .env",Terminé,Medium,sprint-7,git-derniere-etape
+101,Task,90,"Premier commit : git add . && git commit -m ""ShopLog Insight — version finale""","Section : Git — dernière étape (à faire uniquement quand tout le reste est terminé)
+Premier commit : git add . && git commit -m ""ShopLog Insight — version finale""",Terminé,Medium,sprint-7,git-derniere-etape
+102,Task,90,"Créer le dépôt GitHub, ajouter le remote, git push -u origin main","Section : Git — dernière étape (à faire uniquement quand tout le reste est terminé)
+Créer le dépôt GitHub, ajouter le remote, git push -u origin main",À faire,Medium,sprint-7,git-derniere-etape
+103,Task,90,Tag v3.0-final et git push --tags,"Section : Git — dernière étape (à faire uniquement quand tout le reste est terminé)
+Tag v3.0-final et git push --tags",À faire,Medium,sprint-7,git-derniere-etape
+104,Task,90,Partager le dépôt avec l'enseignant,"Section : Git — dernière étape (à faire uniquement quand tout le reste est terminé)
+Partager le dépôt avec l'enseignant",À faire,Medium,sprint-7,git-derniere-etape
+105,Task,90,Test complet sur une machine vierge : git clone → copier .env.example en .env → docker compose up,"Section : Git — dernière étape (à faire uniquement quand tout le reste est terminé)
+Test complet sur une machine vierge : git clone → copier .env.example en .env → docker compose up",À faire,Medium,sprint-7,git-derniere-etape

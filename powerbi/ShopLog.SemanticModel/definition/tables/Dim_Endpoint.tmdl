@@ -1,0 +1,14 @@
+table Dim_Endpoint
+
+	column Endpoint
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Endpoint
+
+	partition Dim_Endpoint = m
+		mode: import
+		source =
+				let
+				    Resultat = Table.Distinct(Table.SelectColumns(Table.SelectRows(Staging_Logs, each [Endpoint] <> null), {"Endpoint"}))
+				in
+				    Resultat

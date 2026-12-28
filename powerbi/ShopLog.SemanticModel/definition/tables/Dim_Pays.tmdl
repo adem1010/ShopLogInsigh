@@ -1,0 +1,14 @@
+table Dim_Pays
+
+	column Pays
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Pays
+
+	partition Dim_Pays = m
+		mode: import
+		source =
+				let
+				    Resultat = Table.Distinct(Table.SelectColumns(Table.SelectRows(Staging_Logs, each [Pays] <> null), {"Pays"}))
+				in
+				    Resultat

@@ -1,0 +1,21 @@
+table Dim_Paiement
+
+	column 'Moyen de paiement'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Moyen de paiement
+
+	column 'Libellé paiement'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Libellé paiement
+
+	partition Dim_Paiement = m
+		mode: import
+		source =
+				let
+				    Moyens = Table.Distinct(Table.SelectColumns(Table.SelectRows(Staging_Logs, each [Moyen de paiement] <> null), {"Moyen de paiement"})),
+				    Libelles = [card = "Carte bancaire", paypal = "PayPal", apple_pay = "Apple Pay", bank_transfer = "Virement"],
+				    Resultat = Table.AddColumn(Moyens, "Libellé paiement", each Record.FieldOrDefault(Libelles, [Moyen de paiement], [Moyen de paiement]), type text)
+				in
+				    Resultat

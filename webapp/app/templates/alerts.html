@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "_severity_badge.html" import severity_badge, alert_status, alert_actions %}
+{% block title %}Alertes{% endblock %}
+{% block breadcrumb %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Accueil</a></li>
+  <li class="breadcrumb-item active" aria-current="page">Alertes</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Alertes</h1>
+  {% if current_user.is_admin %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('alerts.rules_list') }}"><i class="bi bi-sliders"></i> Gérer les règles</a>{% endif %}
+</div>
+
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+  <div class="col"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary">Actives</div>
+    <div class="fs-3 fw-semibold">{{ active|length }}</div></div></div></div>
+  <div class="col"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary">Non acquittées</div>
+    <div class="fs-3 fw-semibold">{{ active|selectattr('status', 'equalto', 'open')|list|length }}</div></div></div></div>
+  <div class="col"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary">Résolues</div>
+    <div class="fs-3 fw-semibold">{{ stats.by_status.get('resolved', 0) }}</div></div></div></div>
+  <div class="col"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary">MTTR (temps moyen de résolution)</div>
+    <div class="fs-3 fw-semibold">{{ ('%.0f min'|format(stats.mttr_minutes)) if stats.mttr_minutes is not none else 'N/A' }}</div></div></div></div>
+</div>
+
+<h2 class="h5">Alertes actives</h2>
+<div class="table-responsive mb-4" id="active-alerts">
+<table class="table table-sm align-middle">
+  <thead><tr><th>Gravité</th><th>Règle</th><th>Condition</th><th>Statut</th><th class="text-end">Occur.</th><th>Ouverte</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for a in active %}
+    <tr>
+      <td class="text-nowrap">{{ severity_badge(a.severity) }}{% if a.escalation_level > 1 %} <span class="badge text-bg-dark" title="Niveau d'escalade">N{{ a.escalation_level }}</span>{% endif %}</td>
+      <td><a href="{{ url_for('alerts.detail', alert_id=a._id) }}">{{ a.rule_name }}</a>
+        {% if a.snoozed_until and a.snoozed_until > now %}<div class="small text-body-secondary"><i class="bi bi-bell-slash"></i> snooze jusqu'à {{ a.snoozed_until|dt }}</div>{% endif %}</td>
+      <td class="small">{{ a.condition }}</td>
+      <td>{{ alert_status(a) }}</td>
+      <td class="text-end">{{ a.occurrences }}</td>
+      <td class="small text-nowrap" title="{{ a.created_at|dt }}">{{ a.created_at|ago }}</td>
+      <td>{{ alert_actions(a, snooze_choices, url_for('alerts.dashboard')) }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="text-body-secondary"><i class="bi bi-check-circle text-success"></i> Aucune alerte active.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-body">
+    <h2 class="h6 mb-0">Alertes par jour (14 jours)</h2>
+    <div class="chart-box mt-2"><canvas id="per-day" role="img" aria-label="Histogramme du nombre d'alertes par jour"></canvas></div>
+    <details class="small mt-2"><summary>Voir les données</summary>
+      <table class="table table-sm mb-0"><tbody>{% for d in stats.per_day %}<tr><td>{{ d.day }}</td><td class="text-end">{{ d.count }}</td></tr>{% endfor %}</tbody></table>
+    </details>
+  </div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-body">
+    <h2 class="h6">Top 10 des règles</h2>
+    <table class="table table-sm mb-0"><tbody>
+      {% for r in stats.top_rules %}<tr><td>{{ r.rule }}</td><td class="text-end">{{ r.count }}</td></tr>
+      {% else %}<tr><td class="text-body-secondary">Aucune alerte.</td></tr>{% endfor %}
+    </tbody></table>
+  </div></div></div>
+</div>
+
+<h2 class="h5">Historique <span class="badge text-bg-light">{{ total }}</span></h2>
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle">
+  <thead><tr><th>Ouverte le</th><th>Gravité</th><th>Règle</th><th>Statut</th><th>Résolue</th></tr></thead>
+  <tbody>
+  {% for a in history %}
+    <tr><td class="small text-nowrap">{{ a.created_at|dt }}</td><td>{{ severity_badge(a.severity) }}</td>
+      <td><a href="{{ url_for('alerts.detail', alert_id=a._id) }}">{{ a.rule_name }}</a></td><td>{{ alert_status(a) }}</td>
+      <td class="small">{% if a.resolved_at %}{{ a.resolved_at|dt }} <span class="text-body-secondary">par {{ a.resolved_by }}</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="text-body-secondary">Aucune alerte.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% if pages > 1 %}
+<nav aria-label="Pagination"><ul class="pagination pagination-sm">
+  {% for p in range(1, pages + 1) %}<li class="page-item {{ 'active' if p == page }}"><a class="page-link" href="{{ url_for('alerts.dashboard', page=p) }}">{{ p }}</a></li>{% endfor %}
+</ul></nav>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<script>
+(() => {
+  const days = {{ stats.per_day|tojson }};
+  new Chart(document.getElementById("per-day"), {
+    type: "bar",
+    data: { labels: days.map((d) => d.day.slice(5)),
+            datasets: [{ label: "Alertes", data: days.map((d) => d.count), backgroundColor: "#257de0",
+                         borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: "bottom", maxBarThickness: 28 }] },
+    options: { maintainAspectRatio: false, animation: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { title: (i) => days[i[0].dataIndex].day, label: (i) => ` ${i.formattedValue} alertes` } } },
+      scales: { x: { grid: { display: false }, ticks: { color: "#666666" } },
+                y: { beginAtZero: true, grid: { color: "rgba(0,0,0,.06)" }, border: { display: false }, ticks: { color: "#666666", precision: 0 } } } },
+  });
+  // live page: reload when a new alert arrives (see realtime.js)
+  document.addEventListener("shoplog:new_alert", () => setTimeout(() => window.location.reload(), 800));
+})();
+</script>
+{% endblock %}

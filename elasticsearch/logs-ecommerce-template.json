@@ -1,0 +1,74 @@
+{
+  "index_patterns": ["logs-ecommerce-*"],
+  "priority": 500,
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "index.mapping.ignore_malformed": true,
+      "index.refresh_interval": "1s",
+      "analysis": {
+        "char_filter": {
+          "underscore_to_space": { "type": "mapping", "mappings": ["_ => \\u0020"] }
+        },
+        "filter": {
+          "en_possessive": { "type": "stemmer", "language": "possessive_english" },
+          "en_stem":       { "type": "stemmer", "language": "english" }
+        },
+        "analyzer": {
+          "shoplog_stem": {
+            "type": "custom",
+            "char_filter": ["underscore_to_space"],
+            "tokenizer": "standard",
+            "filter": ["lowercase", "asciifolding", "en_possessive", "en_stem"]
+          }
+        }
+      }
+    },
+    "mappings": {
+      "dynamic": true,
+      "properties": {
+        "@timestamp":       { "type": "date" },
+        "level":            { "type": "keyword" },
+        "service":          { "type": "keyword" },
+        "log_type":         { "type": "keyword" },
+        "message":          { "type": "text", "fields": { "raw": { "type": "keyword", "ignore_above": 512 },
+                                                         "stem": { "type": "text", "analyzer": "shoplog_stem" } } },
+        "trace_id":         { "type": "keyword" },
+        "file_id":          { "type": "keyword" },
+
+        "order_id":         { "type": "keyword" },
+        "user_id":          { "type": "keyword" },
+        "amount":           { "type": "float" },
+        "payment_method":   { "type": "keyword" },
+        "status":           { "type": "keyword", "fields": { "stem": { "type": "text", "analyzer": "shoplog_stem" } } },
+
+        "http_status":      { "type": "integer" },
+        "endpoint":         { "type": "keyword" },
+        "product_id":       { "type": "keyword" },
+        "error_code":       { "type": "keyword" },
+
+        "session_id":       { "type": "keyword" },
+        "event":            { "type": "keyword", "fields": { "stem": { "type": "text", "analyzer": "shoplog_stem" } } },
+        "client_ip":        { "type": "ip" },
+
+        "response_time_ms": { "type": "float" },
+        "db_latency_ms":    { "type": "float" },
+
+        "reason":           { "type": "keyword", "fields": { "stem": { "type": "text", "analyzer": "shoplog_stem" } } },
+        "risk_score":       { "type": "integer" },
+
+        "geo": {
+          "properties": {
+            "location":     { "type": "geo_point" },
+            "country_name": { "type": "keyword" },
+            "country_code2":{ "type": "keyword" },
+            "city_name":    { "type": "keyword" }
+          }
+        },
+        "tags":             { "type": "keyword" }
+      }
+    }
+  },
+  "_meta": { "description": "ShopLog Insight - common e-commerce log model" }
+}

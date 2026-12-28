@@ -1,0 +1,22 @@
+{
+  "index_patterns": ["logs-errors"],
+  "priority": 500,
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "index.refresh_interval": "1s"
+    },
+    "mappings": {
+      "dynamic": false,
+      "properties": {
+        "@timestamp":   { "type": "date" },
+        "file_id":      { "type": "keyword" },
+        "reject_reason":{ "type": "keyword" },
+        "tags":         { "type": "keyword" },
+        "raw":          { "type": "text" }
+      }
+    }
+  },
+  "_meta": { "description": "ShopLog Insight - rows rejected by Logstash (RG-03/RG-04)" }
+}

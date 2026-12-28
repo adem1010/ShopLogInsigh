@@ -1,0 +1,28 @@
+table Dim_Niveau
+
+	column Niveau
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Niveau
+		sortByColumn: Gravité
+
+	column Gravité
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Gravité
+
+	column 'Libellé niveau'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Libellé niveau
+
+	partition Dim_Niveau = m
+		mode: import
+		source =
+				let
+				    Resultat = #table(type table [Niveau = text, #"Gravité" = Int64.Type, #"Libellé niveau" = text], {
+				        {"DEBUG", 0, "Débogage"}, {"INFO", 1, "Information"}, {"WARNING", 2, "Avertissement"},
+				        {"ERROR", 3, "Erreur"}, {"CRITICAL", 4, "Critique"}})
+				in
+				    Resultat

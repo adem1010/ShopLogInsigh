@@ -1,0 +1,7 @@
+# same versions as ml/requirements.txt so that model.joblib loads identically
+pandas==2.2.3
+scikit-learn==1.5.2
+joblib==1.4.2
+confluent-kafka==2.6.0
+pymongo==4.8.0
+redis==5.0.8

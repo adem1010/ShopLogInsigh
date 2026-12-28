@@ -1,0 +1,27 @@
+# ShopLog Insight - Logstash pipelines
+# ECS compatibility is disabled so that the business field `event`
+# (user_activity) does not collide with the ECS `event.*` object.
+- pipeline.id: csv
+  path.config: "/usr/share/logstash/pipeline/csv.conf"
+  pipeline.workers: 2
+  pipeline.batch.size: 500
+  pipeline.ecs_compatibility: disabled
+
+- pipeline.id: json
+  path.config: "/usr/share/logstash/pipeline/json.conf"
+  pipeline.workers: 2
+  pipeline.batch.size: 500
+  pipeline.ecs_compatibility: disabled
+
+# Real time (Kafka): raw logs and ML scores of the stream
+- pipeline.id: kafka-logs
+  path.config: "/usr/share/logstash/pipeline/kafka-logs.conf"
+  pipeline.workers: 2
+  pipeline.batch.size: 250
+  pipeline.batch.delay: 50
+  pipeline.ecs_compatibility: disabled
+
+- pipeline.id: kafka-ml
+  path.config: "/usr/share/logstash/pipeline/kafka-ml.conf"
+  pipeline.workers: 1
+  pipeline.ecs_compatibility: disabled

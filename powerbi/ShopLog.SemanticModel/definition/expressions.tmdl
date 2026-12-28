@@ -1,0 +1,37 @@
+expression DossierDonnees = "\\wsl.localhost\Ubuntu\home\usr10\MINI-PROJET-ELK\data\powerbi\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+
+	annotation PBI_ResultType = Text
+
+expression Staging_Logs =
+		let
+		    Source = Csv.Document(File.Contents(DossierDonnees & "logs.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Kept = Table.SelectColumns(Headers, {"@timestamp", "level", "service", "log_type", "message", "trace_id", "order_id", "user_id", "amount", "payment_method", "status", "http_status", "endpoint", "product_id", "error_code", "session_id", "event", "client_ip", "response_time_ms", "db_latency_ms", "reason", "risk_score", "file_id", "geo.country_name", "geo.city_name", "geo.latitude", "geo.longitude"}, MissingField.UseNull),
+		    Renamed = Table.RenameColumns(Kept, {{"@timestamp", "Horodatage"}, {"level", "Niveau"}, {"service", "Service"}, {"log_type", "Type de log"}, {"message", "Message"}, {"trace_id", "Trace"}, {"order_id", "Commande"}, {"user_id", "Utilisateur"}, {"amount", "Montant"}, {"payment_method", "Moyen de paiement"}, {"status", "Statut"}, {"http_status", "Code HTTP"}, {"endpoint", "Endpoint"}, {"product_id", "Produit"}, {"error_code", "Code erreur"}, {"session_id", "Session"}, {"event", "Événement"}, {"client_ip", "IP client"}, {"response_time_ms", "Temps de réponse (ms)"}, {"db_latency_ms", "Latence BDD (ms)"}, {"reason", "Motif fraude"}, {"risk_score", "Score de risque"}, {"file_id", "Import"}, {"geo.country_name", "Pays"}, {"geo.city_name", "Ville"}, {"geo.latitude", "Latitude"}, {"geo.longitude", "Longitude"}}),
+		    NoEmpty = Table.TransformColumns(Renamed, {}, each if _ = "" then null else _),
+		    Typed = Table.TransformColumnTypes(NoEmpty, {{"Horodatage", type datetime}, {"Niveau", type text}, {"Service", type text}, {"Type de log", type text}, {"Message", type text}, {"Trace", type text}, {"Commande", type text}, {"Utilisateur", type text}, {"Montant", type number}, {"Moyen de paiement", type text}, {"Statut", type text}, {"Code HTTP", Int64.Type}, {"Endpoint", type text}, {"Produit", type text}, {"Code erreur", type text}, {"Session", type text}, {"Événement", type text}, {"IP client", type text}, {"Temps de réponse (ms)", type number}, {"Latence BDD (ms)", type number}, {"Motif fraude", type text}, {"Score de risque", Int64.Type}, {"Import", type text}, {"Pays", type text}, {"Ville", type text}, {"Latitude", type number}, {"Longitude", type number}}, "en-US"),
+		    WithDate = Table.AddColumn(Typed, "Date", each DateTime.Date([Horodatage]), type date),
+		    WithHour = Table.AddColumn(WithDate, "Heure", each Time.Hour([Horodatage]), Int64.Type)
+		in
+		    WithHour
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression Staging_Rejets =
+		let
+		    Source = Csv.Document(File.Contents(DossierDonnees & "errors.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Kept = Table.SelectColumns(Headers, {"@timestamp", "file_id", "raw", "reject_reason", "tags"}, MissingField.UseNull),
+		    Renamed = Table.RenameColumns(Kept, {{"@timestamp", "Horodatage"}, {"file_id", "Import"}, {"raw", "Ligne brute"}, {"reject_reason", "Motif de rejet"}, {"tags", "Tags"}}),
+		    NoEmpty = Table.TransformColumns(Renamed, {}, each if _ = "" then null else _),
+		    Typed = Table.TransformColumnTypes(NoEmpty, {{"Horodatage", type datetime}, {"Import", type text}, {"Ligne brute", type text}, {"Motif de rejet", type text}, {"Tags", type text}}, "en-US"),
+		    WithDate = Table.AddColumn(Typed, "Date", each DateTime.Date([Horodatage]), type date),
+		    WithHour = Table.AddColumn(WithDate, "Heure", each Time.Hour([Horodatage]), Int64.Type)
+		in
+		    WithHour
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation

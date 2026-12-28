@@ -1,0 +1,15 @@
+{
+  "version": "0.1",
+  "connections": [
+    {
+      "details": {
+        "protocol": "file",
+        "address": {
+          "path": "\\\\wsl.localhost\\Ubuntu\\home\\usr10\\MINI-PROJET-ELK\\data\\powerbi\\logs.csv"
+        }
+      },
+      "options": {},
+      "mode": null
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "index_patterns": ["ml-scores-*"],
+  "priority": 500,
+  "template": {
+    "settings": { "number_of_shards": 1, "number_of_replicas": 0, "index.refresh_interval": "1s" },
+    "mappings": {
+      "dynamic": true,
+      "properties": {
+        "@timestamp":          { "type": "date" },
+        "debut_fenetre":       { "type": "date" },
+        "fin_fenetre":         { "type": "date" },
+        "duree_s":             { "type": "integer" },
+        "nb_logs":             { "type": "integer" },
+        "nb_transactions":     { "type": "integer" },
+        "nb_echecs":           { "type": "integer" },
+        "tentatives":          { "type": "integer" },
+        "nb_erreurs":          { "type": "integer" },
+        "nb_fraudes":          { "type": "integer" },
+        "utilisateurs":        { "type": "integer" },
+        "taux_echec":          { "type": "float" },
+        "taux_erreur":         { "type": "float" },
+        "temps_reponse_moyen": { "type": "float" },
+        "score_anomalie":      { "type": "float" },
+        "seuil":               { "type": "float" },
+        "anomalie":            { "type": "integer" },
+        "alerte_regle":        { "type": "integer" },
+        "explication":         { "type": "keyword" },
+        "modele":              { "type": "keyword" }
+      }
+    }
+  }
+}

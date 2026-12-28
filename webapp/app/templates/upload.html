@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_status_badge.html" import status_badge %}
+{% block title %}Import{% endblock %}
+{% block breadcrumb %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Accueil</a></li>
+  <li class="breadcrumb-item active" aria-current="page">Import</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Importer des logs</h1>
+
+<div id="alerts" aria-live="polite"></div>
+
+<div id="dropzone" class="dropzone rounded-3 p-5 text-center mb-3" tabindex="0" role="button"
+     aria-label="Déposer un fichier ou cliquer pour choisir">
+  <i class="bi bi-cloud-arrow-up display-5 text-primary"></i>
+  <p class="mb-1 fw-semibold">Glissez-déposez un fichier ici ou cliquez pour le choisir</p>
+  <p class="small text-body-secondary mb-0">CSV, JSON ou TXT — {{ max_upload_mb }} Mo maximum</p>
+  <input id="file-input" type="file" accept=".csv,.json,.txt" hidden>
+</div>
+
+<div id="progress-wrap" class="mb-3 d-none">
+  <div class="d-flex justify-content-between small mb-1"><span id="progress-label">Envoi…</span><span id="progress-pct">0 %</span></div>
+  <div class="progress" role="progressbar" aria-label="Progression de l'envoi">
+    <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" style="width:0%"></div>
+  </div>
+</div>
+
+<section id="preview-card" class="card mb-4 d-none">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span><strong id="pv-name"></strong> <span class="text-body-secondary small" id="pv-meta"></span></span>
+    <div class="d-flex gap-2">
+      <button id="btn-cancel" class="btn btn-sm btn-outline-secondary">Annuler</button>
+      <button id="btn-confirm" class="btn btn-sm btn-primary"><i class="bi bi-check2"></i> Confirmer l'import</button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div id="pv-dup" class="alert alert-warning d-none"></div>
+    <div id="pv-stats" class="mb-2"></div>
+    <div class="table-responsive"><table class="table table-sm table-striped small mb-0" id="pv-table"></table></div>
+    <div id="pv-invalid" class="small text-danger mt-2"></div>
+  </div>
+</section>
+
+<h2 class="h5">Imports récents</h2>
+<div class="table-responsive">
+<table class="table table-sm align-middle">
+  <thead><tr><th>Fichier</th><th>Date</th><th>Statut</th><th class="text-end">Indexés</th><th class="text-end">Rejetés</th></tr></thead>
+  <tbody id="recent-body"><tr><td colspan="5" class="text-body-secondary">Chargement…</td></tr></tbody>
+</table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

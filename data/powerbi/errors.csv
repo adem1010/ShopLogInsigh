@@ -1,0 +1,21 @@
+﻿@timestamp,file_id,raw,reject_reason,tags
+2026-12-01 11:22:44,0527b759cb36,"11,2026-11-25T18:00:33.897Z,,frontend,user_activity,User U97891 view product P4137,400c27c9879345bc,,U97891,,,,,,P4137,,S00153,view,155.103.108.50,,,,",missing_required_field,_invalid
+2026-12-01 11:22:44,0527b759cb36,"29,2026-11-26T00:03:23.999Z,INFO,,user_activity,User U91810 view product P9024,d68ad27b180f4ecf,,U91810,,,,,,P9024,,S00095,view,81.103.255.25,,,,",missing_required_field,_invalid
+2026-12-01 11:22:44,0527b759cb36,"47,,INFO,frontend,user_activity,User U50406 view product P9578,c2a496d732144fea,,U50406,,,,,,P9578,,S00322,view,11.119.234.144,,,,",missing_required_field,_invalid
+2026-12-01 11:22:44,0527b759cb36,"65,not-a-date,INFO,frontend,user_activity,User U58788 view product P5862,c192cc7e819945dd,,U58788,,,,,,P5862,,S00075,view,96.31.73.46,,,,",invalid_timestamp,_dateparsefailure
+2026-12-01 11:22:44,0527b759cb36,"83,2026-11-26T08:50:52.459Z,INFO,,user_activity,User U90020 view product P9987,74113b377ac94d5e,,U90020,,,,,,P9987,,S00324,view,201.178.186.204,,,,",missing_required_field,_invalid
+2026-12-01 11:24:21,cfb1cef2441b,"11,2026-11-25T18:00:33.897Z,,frontend,user_activity,User U97891 view product P4137,400c27c9879345bc,,U97891,,,,,,P4137,,S00153,view,155.103.108.50,,,,",missing_required_field,_invalid
+2026-12-01 11:24:21,cfb1cef2441b,"29,2026-11-26T00:03:23.999Z,INFO,,user_activity,User U91810 view product P9024,d68ad27b180f4ecf,,U91810,,,,,,P9024,,S00095,view,81.103.255.25,,,,",missing_required_field,_invalid
+2026-12-01 11:24:21,cfb1cef2441b,"47,,INFO,frontend,user_activity,User U50406 view product P9578,c2a496d732144fea,,U50406,,,,,,P9578,,S00322,view,11.119.234.144,,,,",missing_required_field,_invalid
+2026-12-01 11:24:21,cfb1cef2441b,"65,not-a-date,INFO,frontend,user_activity,User U58788 view product P5862,c192cc7e819945dd,,U58788,,,,,,P5862,,S00075,view,96.31.73.46,,,,",invalid_timestamp,_dateparsefailure
+2026-12-01 11:24:21,cfb1cef2441b,"83,2026-11-26T08:50:52.459Z,INFO,,user_activity,User U90020 view product P9987,74113b377ac94d5e,,U90020,,,,,,P9987,,S00324,view,201.178.186.204,,,,",missing_required_field,_invalid
+2026-12-01 11:24:48,4657c42bef4b,"11,2026-11-25T18:00:33.897Z,,frontend,user_activity,User U97891 view product P4137,400c27c9879345bc,,U97891,,,,,,P4137,,S00153,view,155.103.108.50,,,,",missing_required_field,_invalid
+2026-12-01 11:24:49,4657c42bef4b,"29,2026-11-26T00:03:23.999Z,INFO,,user_activity,User U91810 view product P9024,d68ad27b180f4ecf,,U91810,,,,,,P9024,,S00095,view,81.103.255.25,,,,",missing_required_field,_invalid
+2026-12-01 11:24:49,4657c42bef4b,"47,,INFO,frontend,user_activity,User U50406 view product P9578,c2a496d732144fea,,U50406,,,,,,P9578,,S00322,view,11.119.234.144,,,,",missing_required_field,_invalid
+2026-12-01 11:24:49,4657c42bef4b,"65,not-a-date,INFO,frontend,user_activity,User U58788 view product P5862,c192cc7e819945dd,,U58788,,,,,,P5862,,S00075,view,96.31.73.46,,,,",invalid_timestamp,_dateparsefailure
+2026-12-01 11:24:49,4657c42bef4b,"83,2026-11-26T08:50:52.459Z,INFO,,user_activity,User U90020 view product P9987,74113b377ac94d5e,,U90020,,,,,,P9987,,S00324,view,201.178.186.204,,,,",missing_required_field,_invalid
+2026-12-01 11:24:52,1996e0fff881,"11,2026-11-25T18:00:33.897Z,,frontend,user_activity,User U97891 view product P4137,400c27c9879345bc,,U97891,,,,,,P4137,,S00153,view,155.103.108.50,,,,",missing_required_field,_invalid
+2026-12-01 11:24:52,1996e0fff881,"29,2026-11-26T00:03:23.999Z,INFO,,user_activity,User U91810 view product P9024,d68ad27b180f4ecf,,U91810,,,,,,P9024,,S00095,view,81.103.255.25,,,,",missing_required_field,_invalid
+2026-12-01 11:24:53,1996e0fff881,"47,,INFO,frontend,user_activity,User U50406 view product P9578,c2a496d732144fea,,U50406,,,,,,P9578,,S00322,view,11.119.234.144,,,,",missing_required_field,_invalid
+2026-12-01 11:24:53,1996e0fff881,"65,not-a-date,INFO,frontend,user_activity,User U58788 view product P5862,c192cc7e819945dd,,U58788,,,,,,P5862,,S00075,view,96.31.73.46,,,,",invalid_timestamp,_dateparsefailure
+2026-12-01 11:24:53,1996e0fff881,"83,2026-11-26T08:50:52.459Z,INFO,,user_activity,User U90020 view product P9987,74113b377ac94d5e,,U90020,,,,,,P9987,,S00324,view,201.178.186.204,,,,",missing_required_field,_invalid

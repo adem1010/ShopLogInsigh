@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Résultats{% endblock %}
+{% block head %}
+<link href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+{% endblock %}
+{% block breadcrumb %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Accueil</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('search.search_page', **args) }}">Recherche</a></li>
+  <li class="breadcrumb-item active" aria-current="page">Résultats</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Résultats <span id="total" class="badge text-bg-primary">…</span></h1>
+    <div class="small text-body-secondary">Critères : {{ criteria.summary() }} <span id="took"></span></div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    {% if criteria.q %}
+    {% set by_score = criteria.sort == '_score' %}
+    <div id="sort-toggle" class="btn-group btn-group-sm" role="group" aria-label="Ordre des résultats">
+      <a class="btn {{ 'btn-primary' if by_score else 'btn-outline-primary' }}" data-sort="_score" href="{{ sort_links.relevance }}"
+         {% if by_score %}aria-current="true"{% endif %} title="Mots exacts, puis même racine, puis fautes de frappe">
+        <i class="bi bi-stars"></i> Pertinence</a>
+      <a class="btn {{ 'btn-primary' if criteria.sort == '@timestamp' else 'btn-outline-primary' }}" data-sort="@timestamp" href="{{ sort_links.date }}"
+         {% if criteria.sort == '@timestamp' %}aria-current="true"{% endif %}>
+        <i class="bi bi-clock"></i> Date</a>
+    </div>
+    {% endif %}
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('search.search_page', **args) }}"><i class="bi bi-funnel"></i> Modifier</a>
+    <a id="btn-export" class="btn btn-success btn-sm" href="{{ url_for('search.export_csv', **args) }}"><i class="bi bi-filetype-csv"></i> Export CSV</a>
+  </div>
+</div>
+<div id="results-error" class="alert alert-danger d-none" role="alert"></div>
+<div id="window-warning" class="alert alert-warning d-none small">Seuls les {{ max_window }} premiers résultats sont consultables à l'écran ; l'export CSV contient tout.</div>
+
+<div class="table-responsive">
+<table id="results" class="table table-sm table-hover align-middle w-100" data-page-size="{{ page_size }}"
+       data-sort="{{ criteria.sort }}" data-order="{{ criteria.order }}">
+  <thead><tr><th>Date (UTC)</th><th>Niveau</th><th>Service</th><th>Message</th><th class="text-end">Actions</th></tr></thead>
+  <tbody></tbody>
+</table>
+</div>
+
+<div class="modal fade" id="detail-modal" tabindex="-1" aria-labelledby="detail-title" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="detail-title">Détail du log</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+    <div class="modal-body"><pre id="detail-json" class="small mb-0"></pre></div>
+    <div class="modal-footer"><button id="btn-copy" type="button" class="btn btn-outline-secondary btn-sm">Copier le JSON</button></div>
+  </div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="{{ url_for('static', filename='js/results.js') }}"></script>
+{% endblock %}

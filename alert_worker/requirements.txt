@@ -1,0 +1,4 @@
+APScheduler==3.10.4
+elasticsearch==8.15.1
+pymongo==4.8.0
+redis==5.0.8

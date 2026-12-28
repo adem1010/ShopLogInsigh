@@ -1,0 +1,5 @@
+expression DossierDonnees = "\\wsl.localhost\Ubuntu\home\usr10\MINI-PROJET-ELK\data\powerbi\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: b41f7491-4a13-4aa9-a69d-41debcb4d24a
+
+	annotation PBI_ResultType = Text
+

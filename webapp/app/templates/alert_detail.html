@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_severity_badge.html" import severity_badge, alert_status, alert_actions %}
+{% block title %}Alerte — {{ alert.rule_name }}{% endblock %}
+{% block breadcrumb %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Accueil</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('alerts.dashboard') }}">Alertes</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ alert.rule_name }}</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ alert.rule_name }}</h1>
+    <div>{{ severity_badge(alert.severity) }} {{ alert_status(alert) }}
+      <span class="badge text-bg-dark">Escalade niveau {{ alert.escalation_level }}</span>
+      {% if alert.severity != alert.initial_severity %}<span class="small text-body-secondary">(gravité initiale : {{ alert.initial_severity }})</span>{% endif %}</div>
+  </div>
+  {{ alert_actions(alert, snooze_choices, url_for('alerts.detail', alert_id=alert._id)) }}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3"><div class="card-body">
+      <p class="mb-2">{{ alert.description }}</p>
+      <dl class="row small mb-0">
+        <dt class="col-sm-4">Condition</dt><dd class="col-sm-8">{{ alert.condition }}</dd>
+        <dt class="col-sm-4">Dernière valeur</dt><dd class="col-sm-8">{{ alert.last_value if alert.last_value is not none else '—' }}</dd>
+        <dt class="col-sm-4">Occurrences</dt><dd class="col-sm-8">{{ alert.occurrences }} (une seule alerte ouverte par règle)</dd>
+        <dt class="col-sm-4">Ouverte</dt><dd class="col-sm-8">{{ alert.created_at|dt }} ({{ alert.created_at|ago }})</dd>
+        <dt class="col-sm-4">Dernier dépassement</dt><dd class="col-sm-8">{{ alert.last_seen_at|dt }}</dd>
+        {% if alert.acknowledged_at %}<dt class="col-sm-4">Acquittée</dt><dd class="col-sm-8">{{ alert.acknowledged_at|dt }} par {{ alert.acknowledged_by }}</dd>{% endif %}
+        {% if alert.resolved_at %}<dt class="col-sm-4">Résolue</dt><dd class="col-sm-8">{{ alert.resolved_at|dt }} par {{ alert.resolved_by }}</dd>{% endif %}
+        {% if alert.snoozed_until and alert.snoozed_until > now %}<dt class="col-sm-4">Snooze</dt><dd class="col-sm-8">jusqu'à {{ alert.snoozed_until|dt }}</dd>{% endif %}
+      </dl>
+      {% if alert.groups %}
+      <h2 class="h6 mt-3">Groupes en dépassement</h2>
+      <ul class="small mb-0">{% for g in alert.groups %}<li><code>{{ g.key }}</code> : {{ g.value }}</li>{% endfor %}</ul>
+      {% endif %}
+      <a class="btn btn-sm btn-primary mt-3" href="{{ url_for('search.results_page', **alert.search_args) }}"><i class="bi bi-search"></i> Voir les logs concernés</a>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <h2 class="h6">Commentaires</h2>
+      {% for c in alert.comments %}
+      <div class="border-start border-3 ps-2 mb-2"><div class="small text-body-secondary">{{ c.user }} — {{ c.at|dt }}</div>{{ c.text }}</div>
+      {% else %}<p class="small text-body-secondary">Aucun commentaire.</p>{% endfor %}
+      <form method="post" action="{{ url_for('alerts.comment', alert_id=alert._id) }}" class="mt-2">
+        <label for="comment" class="visually-hidden">Commentaire</label>
+        <textarea id="comment" name="text" class="form-control form-control-sm mb-2" rows="2" maxlength="2000" placeholder="Ajouter un commentaire…" required></textarea>
+        <button class="btn btn-sm btn-outline-primary">Commenter</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card"><div class="card-body">
+      <h2 class="h6">Notifications envoyées</h2>
+      <table class="table table-sm small mb-0">
+        <thead><tr><th>Date</th><th>Événement</th><th>Canal</th><th>Résultat</th></tr></thead>
+        <tbody>
+        {% for n in alert.notifications|reverse %}
+          <tr><td class="text-nowrap">{{ n.at|dt }}</td><td>{{ n.event }}</td><td>{{ n.channel }}</td>
+            <td>{% if n.ok %}<span class="text-success"><i class="bi bi-check-circle"></i> {{ n.attempts }} essai(s)</span>
+                {% elif n.skipped %}<span class="text-body-secondary">{{ n.skipped }}</span>
+                {% else %}<span class="text-danger" title="{{ n.error }}"><i class="bi bi-x-circle"></i> échec ({{ n.attempts }})</span>{% endif %}</td></tr>
+        {% else %}<tr><td colspan="4" class="text-body-secondary">Aucune.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

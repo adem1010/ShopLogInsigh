@@ -1,0 +1,51 @@
+table Rejets
+	lineageTag: d4a7c1bb-db7d-4bf9-a99b-0e2f66fca62b
+
+	measure 'Lignes rejetées' = COUNTROWS ( Rejets )
+		formatString: #,##0
+		lineageTag: 9f42b562-0cef-4bbe-8b44-620ddc1cfb84
+
+	column Horodatage
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn:ss
+		lineageTag: 263807c8-6b09-4401-8377-680378f52d5a
+		summarizeBy: none
+		sourceColumn: Horodatage
+
+	column Import
+		dataType: string
+		lineageTag: 6f3417da-99fc-4f13-8936-9cf47457c709
+		summarizeBy: none
+		sourceColumn: Import
+
+	column 'Ligne brute'
+		dataType: string
+		lineageTag: 018b2abc-5658-42a6-9a0f-2c1eec75f9a2
+		summarizeBy: none
+		sourceColumn: Ligne brute
+
+	column 'Motif de rejet'
+		dataType: string
+		lineageTag: 7ab5a4e0-cb27-41e5-8fdd-69b9de2484f9
+		summarizeBy: none
+		sourceColumn: Motif de rejet
+
+	column Tags
+		dataType: string
+		lineageTag: ea9d918c-0526-4480-8217-ef024dcc0080
+		summarizeBy: none
+		sourceColumn: Tags
+
+	partition Rejets = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "errors.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"@timestamp", "file_id", "raw", "reject_reason", "tags"}, MissingField.UseNull),
+				    Renamed = Table.RenameColumns(Kept, {{"@timestamp", "Horodatage"}, {"file_id", "Import"}, {"raw", "Ligne brute"}, {"reject_reason", "Motif de rejet"}, {"tags", "Tags"}}),
+				    NoEmpty = Table.TransformColumns(Renamed, {}, each if _ = "" then null else _),
+				    Typed = Table.TransformColumnTypes(NoEmpty, {{"Horodatage", type datetime}, {"Import", type text}, {"Ligne brute", type text}, {"Motif de rejet", type text}, {"Tags", type text}}, "en-US")
+				in
+				    Typed
+

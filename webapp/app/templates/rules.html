@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_severity_badge.html" import severity_badge %}
+{% block title %}Règles d'alerte{% endblock %}
+{% block breadcrumb %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Accueil</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('alerts.dashboard') }}">Alertes</a></li>
+  <li class="breadcrumb-item active" aria-current="page">Règles</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Règles d'alerte</h1>
+  <a class="btn btn-primary btn-sm" href="{{ url_for('alerts.rule_new') }}"><i class="bi bi-plus-lg"></i> Nouvelle règle</a>
+</div>
+<div class="table-responsive">
+<table class="table table-sm align-middle">
+  <thead><tr><th>Règle</th><th>Type</th><th>Fenêtre</th><th>Seuil</th><th>Gravité</th><th>Canaux</th><th>Active</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for r in rules %}
+    <tr class="{{ '' if r.active else 'text-body-secondary' }}">
+      <td><span class="fw-medium">{{ r.name }}</span><div class="small text-body-secondary">{{ r.description }}</div></td>
+      <td class="small">{{ r.type }}{% if r.type == 'threshold' %} / {{ r.metric }}{% endif %}{% if r.group_by %}<br>par {{ r.group_by }}{% endif %}</td>
+      <td>{{ r.window }}</td>
+      <td>{{ '≤' if r.type == 'absence' else '>' }} {{ '%g'|format(r.threshold) }}{{ ' %' if r.metric == 'ratio' }}</td>
+      <td>{{ severity_badge(r.severity) }}</td>
+      <td class="small">{{ (r.channels or [])|join(', ') or '—' }}</td>
+      <td><form method="post" action="{{ url_for('alerts.rule_toggle', rule_id=r._id) }}">
+        <button class="btn btn-sm {{ 'btn-success' if r.active else 'btn-outline-secondary' }}" title="Activer / désactiver">{{ 'oui' if r.active else 'non' }}</button></form></td>
+      <td><div class="d-flex gap-1 justify-content-end">
+        <button class="btn btn-sm btn-outline-primary btn-test" data-url="{{ url_for('alerts.rule_test', rule_id=r._id) }}" title="Tester sur les dernières 24 h"><i class="bi bi-play"></i> Tester</button>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('alerts.rule_edit', rule_id=r._id) }}" title="Modifier"><i class="bi bi-pencil"></i></a>
+        <form method="post" action="{{ url_for('alerts.rule_delete', rule_id=r._id) }}" onsubmit="return confirm('Supprimer cette règle ?')">
+          <button class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="bi bi-trash"></i></button></form>
+      </div><div class="small text-end test-result"></div></td>
+    </tr>
+  {% else %}<tr><td colspan="8" class="text-body-secondary">Aucune règle.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll(".btn-test").forEach((btn) => btn.addEventListener("click", async () => {
+  const out = btn.closest("td").querySelector(".test-result");
+  btn.disabled = true; out.textContent = "Test en cours…";
+  const res = await fetch(btn.dataset.url, { method: "POST", headers: { Accept: "application/json" } });
+  const d = await res.json().catch(() => ({}));
+  out.textContent = res.ok ? `${d.alerts} déclenchement(s) simulé(s) sur 24 h · ${d.breaches}/${d.evaluations} fenêtres en dépassement`
+                           : (d.error || `Erreur ${res.status}`);
+  btn.disabled = false;
+}));
+</script>
+{% endblock %}

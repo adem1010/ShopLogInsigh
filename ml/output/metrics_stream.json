@@ -1,0 +1,50 @@
+{
+  "fenetre_s": 15,
+  "debit_evt_s": 1.0,
+  "fenetres_entrainement": 3000,
+  "test": {
+    "normal": 1000,
+    "payment": 120,
+    "fraud": 60,
+    "slow-api": 60,
+    "outage": 60
+  },
+  "seuil": 0.5929,
+  "regle_alerte_10pct": {
+    "precision": 0.58,
+    "rappel": 0.63,
+    "f1": 0.604,
+    "fenetres_signalees": 326
+  },
+  "isolation_forest_flux": {
+    "precision": 0.961,
+    "rappel": 0.977,
+    "f1": 0.969,
+    "fenetres_signalees": 305
+  },
+  "rappel_par_type": {
+    "payment": {
+      "isolation_forest_flux": 0.983,
+      "regle_alerte_10pct": 1.0
+    },
+    "fraud": {
+      "isolation_forest_flux": 1.0,
+      "regle_alerte_10pct": 1.0
+    },
+    "slow-api": {
+      "isolation_forest_flux": 0.917,
+      "regle_alerte_10pct": 0.15
+    },
+    "outage": {
+      "isolation_forest_flux": 1.0,
+      "regle_alerte_10pct": 0.0
+    }
+  },
+  "faux_positifs_trafic_normal": 0.012,
+  "isolation_forest_batch": {
+    "precision": 0.614,
+    "rappel": 0.863,
+    "f1": 0.717,
+    "fenetres_signalees": 422
+  }
+}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-sm-8 col-md-6 col-lg-4">
+    <h1 class="h3 mb-3 text-center">Connexion</h1>
+    <form method="post" class="card card-body">
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="mb-3">
+        <label for="username" class="form-label">Identifiant</label>
+        <input id="username" name="username" class="form-control" autocomplete="username" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">Mot de passe</label>
+        <input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-primary w-100" type="submit">Se connecter</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

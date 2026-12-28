@@ -1,0 +1,3 @@
+{"@timestamp": "2026-11-25T13:16:54.854Z", "level": "WARNING", "service": "catalog-service", "log_type": "error", "message": "Product P7557 out of stock", "trace_id": "bde7e0a6e1dd411a", "http_status": 409, "endpoint": "/api/cart", "product_id": "P7557", "error_code": "E409_OUT_OF_STOCK"}
+{"@timestamp": "2026-11-25T15:58:26.812Z", "level": "WARNING", "service": "catalog-service", "log_type": "error", "message": "Product P2981 out of stock", "trace_id": "271ec9db5c2249fa", "http_status": 409, "endpoint": "/api/products", "product_id": "P2981", "error_co
+{"level": "ERROR", "service": oops}

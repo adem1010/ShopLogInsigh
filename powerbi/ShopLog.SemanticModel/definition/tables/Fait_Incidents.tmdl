@@ -1,0 +1,95 @@
+table Fait_Incidents
+
+	measure 'Erreurs HTTP' = CALCULATE ( COUNTROWS ( Fait_Incidents ), KEEPFILTERS ( NOT ISBLANK ( Fait_Incidents[Code erreur] ) ) )
+		formatString: #,##0
+
+	measure 'Temps de réponse moyen' = AVERAGE ( Fait_Incidents[Temps de réponse (ms)] )
+		formatString: #,##0 "ms"
+
+	measure 'Latence BDD moyenne' = AVERAGE ( Fait_Incidents[Latence BDD (ms)] )
+		formatString: #,##0 "ms"
+
+	column Horodatage
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn:ss
+		summarizeBy: none
+		sourceColumn: Horodatage
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Heure
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Heure
+
+	column Service
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Service
+
+	column Niveau
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Niveau
+
+	column 'Type de log'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Type de log
+
+	column Endpoint
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Endpoint
+
+	column 'Code HTTP'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Code HTTP
+
+	column 'Code erreur'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Code erreur
+
+	column Produit
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Produit
+
+	column 'Temps de réponse (ms)'
+		dataType: double
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Temps de réponse (ms)
+
+	column 'Latence BDD (ms)'
+		dataType: double
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: Latence BDD (ms)
+
+	column Message
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Message
+
+	partition Fait_Incidents = m
+		mode: import
+		source =
+				let
+				    Lignes = Table.SelectRows(Staging_Logs, each List.Contains({"error", "performance"}, [Type de log])),
+				    Resultat = Table.SelectColumns(Lignes, {"Horodatage", "Date", "Heure", "Service", "Niveau", "Type de log", "Endpoint", "Code HTTP", "Code erreur", "Produit", "Temps de réponse (ms)", "Latence BDD (ms)", "Message"})
+				in
+				    Resultat

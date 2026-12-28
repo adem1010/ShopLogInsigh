@@ -1,0 +1,107 @@
+relationship 6f2e6d97-0a22-578d-b40e-a247bf6a90ca
+	fromColumn: Fait_Logs.Date
+	toColumn: Dim_Date.Date
+
+relationship 7563fac2-7d54-590d-8978-3352f1570032
+	fromColumn: Fait_Logs.Service
+	toColumn: Dim_Service.Service
+
+relationship 9d6adc23-f2ac-5684-827c-a259e9ce7bcc
+	fromColumn: Fait_Logs.Niveau
+	toColumn: Dim_Niveau.Niveau
+
+relationship e0e760d9-fb96-55b6-8b60-2c7625828fa4
+	fromColumn: Fait_Logs.'Type de log'
+	toColumn: Dim_TypeLog.'Type de log'
+
+relationship ddca5a0b-22a6-5b6e-a75c-52424558689e
+	fromColumn: Fait_Logs.Pays
+	toColumn: Dim_Pays.Pays
+
+relationship 0c8c4393-ec8a-595c-b9ef-e5ce95ef64c1
+	fromColumn: Fait_Transactions.Date
+	toColumn: Dim_Date.Date
+
+relationship ddbe4bd4-5baa-516b-b97f-3f6cfdce67a1
+	fromColumn: Fait_Transactions.Service
+	toColumn: Dim_Service.Service
+
+relationship 4a274815-67b3-5659-a40d-8561e7381730
+	fromColumn: Fait_Transactions.Niveau
+	toColumn: Dim_Niveau.Niveau
+
+relationship 959d08e8-806b-5fc4-b722-fcb8efd611ed
+	fromColumn: Fait_Transactions.'Type de log'
+	toColumn: Dim_TypeLog.'Type de log'
+
+relationship 3b16c779-34ca-546f-88f4-87b70876a284
+	fromColumn: Fait_Transactions.'Moyen de paiement'
+	toColumn: Dim_Paiement.'Moyen de paiement'
+
+relationship 13df344c-74c4-5e0e-b7bf-ea59ca5d09d9
+	fromColumn: Fait_Transactions.Pays
+	toColumn: Dim_Pays.Pays
+
+relationship 0d0c7ec1-b6a3-51ed-ba21-fe1f9af2c733
+	fromColumn: Fait_Incidents.Date
+	toColumn: Dim_Date.Date
+
+relationship 128da0f3-000b-5458-a5a7-3ce05955dc9b
+	fromColumn: Fait_Incidents.Service
+	toColumn: Dim_Service.Service
+
+relationship 5b859d82-ea8f-58b6-9391-4df9bc46faba
+	fromColumn: Fait_Incidents.Niveau
+	toColumn: Dim_Niveau.Niveau
+
+relationship ac33ffc1-a6f2-5f0a-a3cf-e7d5ab66b9a5
+	fromColumn: Fait_Incidents.'Type de log'
+	toColumn: Dim_TypeLog.'Type de log'
+
+relationship 5e6dc009-38fe-5f83-92ec-326c4af8a34a
+	fromColumn: Fait_Incidents.Endpoint
+	toColumn: Dim_Endpoint.Endpoint
+
+relationship 0a2c521a-fe78-58f2-b51c-ea62103f1c4f
+	fromColumn: Fait_Activite.Date
+	toColumn: Dim_Date.Date
+
+relationship b97609cd-c735-501d-b8b1-9d08aab57489
+	fromColumn: Fait_Activite.Service
+	toColumn: Dim_Service.Service
+
+relationship 9a9fb197-8682-5389-b384-718557372cd4
+	fromColumn: Fait_Activite.Niveau
+	toColumn: Dim_Niveau.Niveau
+
+relationship a91d3933-d3c4-51cd-9fe8-50d7cf134f3e
+	fromColumn: Fait_Activite.'Type de log'
+	toColumn: Dim_TypeLog.'Type de log'
+
+relationship a0d1395e-d681-5bc1-9974-106c5e52b095
+	fromColumn: Fait_Activite.Pays
+	toColumn: Dim_Pays.Pays
+
+relationship f43c95cf-73e2-56bc-a8be-5bbab2524b1c
+	fromColumn: Fait_Fraude.Date
+	toColumn: Dim_Date.Date
+
+relationship d4e6f43e-8c46-510c-9e9c-cf7642a83ac3
+	fromColumn: Fait_Fraude.Service
+	toColumn: Dim_Service.Service
+
+relationship e08e18b0-7837-5f81-bfde-39b5f81478f2
+	fromColumn: Fait_Fraude.Niveau
+	toColumn: Dim_Niveau.Niveau
+
+relationship 2f5c6044-dca4-5b53-8265-5f2b1a532515
+	fromColumn: Fait_Fraude.'Type de log'
+	toColumn: Dim_TypeLog.'Type de log'
+
+relationship a942bd04-08f0-52a6-8d4e-c71c781092b9
+	fromColumn: Fait_Fraude.Pays
+	toColumn: Dim_Pays.Pays
+
+relationship 1fdca930-0c26-555e-a443-686078ca40ae
+	fromColumn: Fait_Rejets.Date
+	toColumn: Dim_Date.Date

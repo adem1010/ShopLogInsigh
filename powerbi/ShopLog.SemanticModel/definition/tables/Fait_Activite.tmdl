@@ -1,0 +1,97 @@
+table Fait_Activite
+
+	measure Sessions = DISTINCTCOUNT ( Fait_Activite[Session] )
+		formatString: #,##0
+
+	measure Événements = COUNTROWS ( Fait_Activite )
+		formatString: #,##0
+
+	measure 'Vues produit' = CALCULATE ( COUNTROWS ( Fait_Activite ), KEEPFILTERS ( Fait_Activite[Événement] = "view" ) )
+		formatString: #,##0
+
+	measure 'Ajouts panier' = CALCULATE ( COUNTROWS ( Fait_Activite ), KEEPFILTERS ( Fait_Activite[Événement] = "add_to_cart" ) )
+		formatString: #,##0
+
+	measure Checkouts = CALCULATE ( COUNTROWS ( Fait_Activite ), KEEPFILTERS ( Fait_Activite[Événement] = "checkout" ) )
+		formatString: #,##0
+
+	measure 'Paniers abandonnés' = CALCULATE ( COUNTROWS ( Fait_Activite ), KEEPFILTERS ( Fait_Activite[Événement] = "abandon" ) )
+		formatString: #,##0
+
+	measure 'Taux de conversion' = DIVIDE ( [Checkouts], [Ajouts panier] )
+		formatString: 0.0 %
+
+	measure 'Taux d''abandon panier' = DIVIDE ( [Paniers abandonnés], [Ajouts panier] )
+		formatString: 0.0 %
+
+	column Horodatage
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn:ss
+		summarizeBy: none
+		sourceColumn: Horodatage
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Heure
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Heure
+
+	column Service
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Service
+
+	column Niveau
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Niveau
+
+	column 'Type de log'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Type de log
+
+	column Session
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Session
+
+	column Utilisateur
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Utilisateur
+
+	column Événement
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Événement
+
+	column Produit
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Produit
+
+	column Pays
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Pays
+
+	partition Fait_Activite = m
+		mode: import
+		source =
+				let
+				    Lignes = Table.SelectRows(Staging_Logs, each List.Contains({"user_activity"}, [Type de log])),
+				    Resultat = Table.SelectColumns(Lignes, {"Horodatage", "Date", "Heure", "Service", "Niveau", "Type de log", "Session", "Utilisateur", "Événement", "Produit", "Pays"})
+				in
+				    Resultat

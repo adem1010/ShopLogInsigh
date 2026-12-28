@@ -1,0 +1,314 @@
+table Logs
+	lineageTag: ac839bec-d3e9-4912-a9a0-e78cbea2f1c2
+
+	measure 'Nb logs' = COUNTROWS ( Logs )
+		formatString: #,##0
+		lineageTag: fee0b3e2-05c4-4445-97a7-b3e8ac23cd16
+
+	measure 'Chiffre d''affaires' = CALCULATE ( SUM ( Logs[Montant] ), KEEPFILTERS ( Logs[Type de log] = "transaction" ), KEEPFILTERS ( Logs[Statut] = "success" ) )
+		formatString: #,##0 €
+		lineageTag: 4f677770-c1f0-4406-9ffc-091d7a8cfa82
+
+	measure Ventes = CALCULATE ( DISTINCTCOUNT ( Logs[Commande] ), KEEPFILTERS ( Logs[Type de log] = "transaction" ), KEEPFILTERS ( Logs[Statut] = "success" ) )
+		formatString: #,##0
+		lineageTag: ab8a6f07-c17a-4969-9aed-9599ea19b4a6
+
+	measure 'Panier moyen' = DIVIDE ( [Chiffre d'affaires], [Ventes] )
+		formatString: #,##0.00 €
+		lineageTag: 0555811d-a3fe-428b-b356-9611142db530
+
+	measure 'Paiements réussis' = CALCULATE ( COUNTROWS ( Logs ), KEEPFILTERS ( Logs[Type de log] = "transaction" ), KEEPFILTERS ( Logs[Statut] = "success" ) )
+		formatString: #,##0
+		lineageTag: f6021cfe-baed-444b-bc2b-134bc5667fd1
+
+	measure 'Paiements échoués' = CALCULATE ( COUNTROWS ( Logs ), KEEPFILTERS ( Logs[Type de log] = "transaction" ), KEEPFILTERS ( Logs[Statut] = "failed" ) )
+		formatString: #,##0
+		lineageTag: d9d5a993-45b9-49ea-963f-7c32772a6b29
+
+	measure Remboursements = CALCULATE ( COUNTROWS ( Logs ), KEEPFILTERS ( Logs[Type de log] = "transaction" ), KEEPFILTERS ( Logs[Statut] = "refunded" ) )
+		formatString: #,##0
+		lineageTag: 71984536-95dd-4f8f-9495-743474b47184
+
+	measure 'Taux d''échec paiement' = DIVIDE ( [Paiements échoués], [Paiements réussis] + [Paiements échoués] )
+		formatString: 0.0 %
+		lineageTag: 56356644-3cee-4651-ad99-de79eb956dd1
+
+	measure Erreurs = CALCULATE ( COUNTROWS ( Logs ), KEEPFILTERS ( Logs[Niveau] IN { "ERROR", "CRITICAL" } ) )
+		formatString: #,##0
+		lineageTag: a6c968ce-1001-4be8-8491-ac1fdc01944f
+
+	measure Critiques = CALCULATE ( COUNTROWS ( Logs ), KEEPFILTERS ( Logs[Niveau] = "CRITICAL" ) )
+		formatString: #,##0
+		lineageTag: 9e3f41ef-f6e2-452e-b480-94952a3ffae2
+
+	measure 'Taux d''erreur' = DIVIDE ( [Erreurs], [Nb logs] )
+		formatString: 0.0 %
+		lineageTag: 84c60adb-9bca-4780-a5d5-8753687753d0
+
+	measure 'Erreurs HTTP' = CALCULATE ( COUNTROWS ( Logs ), KEEPFILTERS ( NOT ISBLANK ( Logs[Code erreur] ) ) )
+		formatString: #,##0
+		lineageTag: 71c05e65-b85e-431b-8ecb-d849fdf3a2ba
+
+	measure 'Temps de réponse moyen' = AVERAGE ( Logs[Temps de réponse (ms)] )
+		formatString: #,##0 "ms"
+		lineageTag: ff41ad4c-e219-4b89-99a7-2cafcb908788
+
+	measure 'Temps de réponse API' = CALCULATE ( [Temps de réponse moyen], KEEPFILTERS ( NOT ISBLANK ( Logs[Endpoint] ) ) )
+		formatString: #,##0 "ms"
+		lineageTag: cb1a1459-91da-4048-86b7-8b2a6043e8a9
+
+	measure 'Latence BDD moyenne' = AVERAGE ( Logs[Latence BDD (ms)] )
+		formatString: #,##0 "ms"
+		lineageTag: 844f14d6-5fda-4165-bb79-7d34f2d4afc6
+
+	measure 'Alertes fraude' = CALCULATE ( COUNTROWS ( Logs ), KEEPFILTERS ( Logs[Type de log] = "fraud" ) )
+		formatString: #,##0
+		lineageTag: e3a66c97-4452-470c-81dd-9edeb7f7eab6
+
+	measure 'Score de risque moyen' = AVERAGE ( Logs[Score de risque] )
+		formatString: 0.0
+		lineageTag: d9a4a188-efea-4adf-8034-35a73df9c646
+
+	measure 'Score de risque max' = MAX ( Logs[Score de risque] )
+		formatString: 0
+		lineageTag: 0cc02c57-ec0f-4c9b-b9bf-515eea5ba861
+
+	measure 'Utilisateurs actifs' = DISTINCTCOUNT ( Logs[Utilisateur] )
+		formatString: #,##0
+		lineageTag: 5abd282c-983f-4dde-8b52-6404cb03e488
+
+	measure 'Utilisateurs géolocalisés' = CALCULATE ( DISTINCTCOUNT ( Logs[Utilisateur] ), KEEPFILTERS ( NOT ISBLANK ( Logs[Pays] ) ) )
+		formatString: #,##0
+		lineageTag: ae301f3a-57cc-4048-9436-c459e00f01cc
+
+	measure Sessions = CALCULATE ( DISTINCTCOUNT ( Logs[Session] ), KEEPFILTERS ( Logs[Type de log] = "user_activity" ) )
+		formatString: #,##0
+		lineageTag: 60b936a3-eace-46de-888c-6403e85addb2
+
+	measure Événements = CALCULATE ( COUNTROWS ( Logs ), KEEPFILTERS ( NOT ISBLANK ( Logs[Événement] ) ) )
+		formatString: #,##0
+		lineageTag: c809036a-e478-42ab-90c2-3a5acc59c34b
+
+	measure 'Vues produit' = CALCULATE ( COUNTROWS ( Logs ), KEEPFILTERS ( Logs[Événement] = "view" ) )
+		formatString: #,##0
+		lineageTag: 32d198f6-053c-4097-90a5-eaf6a0765aa2
+
+	measure 'Ajouts panier' = CALCULATE ( COUNTROWS ( Logs ), KEEPFILTERS ( Logs[Événement] = "add_to_cart" ) )
+		formatString: #,##0
+		lineageTag: 97973953-a26d-49e2-ad98-7b11016075fc
+
+	measure Checkouts = CALCULATE ( COUNTROWS ( Logs ), KEEPFILTERS ( Logs[Événement] = "checkout" ) )
+		formatString: #,##0
+		lineageTag: 76ee2d75-37dd-49d1-a443-42b630bb2cd5
+
+	measure 'Paniers abandonnés' = CALCULATE ( COUNTROWS ( Logs ), KEEPFILTERS ( Logs[Événement] = "abandon" ) )
+		formatString: #,##0
+		lineageTag: 51d58454-bd71-4361-bf5e-85d626ecbbc3
+
+	measure 'Taux de conversion' = DIVIDE ( [Checkouts], [Ajouts panier] )
+		formatString: 0.0 %
+		lineageTag: f1582aa0-f956-4219-be9d-119a23750531
+
+	measure 'Taux d''abandon panier' = DIVIDE ( [Paniers abandonnés], [Ajouts panier] )
+		formatString: 0.0 %
+		lineageTag: 48830136-a929-4b35-9088-3c7a2d7958f5
+
+	column Horodatage
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn:ss
+		lineageTag: ddcf292e-65e5-48ef-b513-1e32e191c404
+		summarizeBy: none
+		sourceColumn: Horodatage
+
+	column Niveau
+		dataType: string
+		lineageTag: 0be70403-1899-4822-9e8d-05f11313f982
+		summarizeBy: none
+		sourceColumn: Niveau
+
+	column Service
+		dataType: string
+		lineageTag: a6fc8b45-d3f1-481e-b5a3-a137e1406ad9
+		summarizeBy: none
+		sourceColumn: Service
+
+	column 'Type de log'
+		dataType: string
+		lineageTag: b1bbbab9-6d77-4604-9f98-a7411f2a7904
+		summarizeBy: none
+		sourceColumn: Type de log
+
+	column Message
+		dataType: string
+		lineageTag: fc8a5218-a1c5-4dd4-a9e3-c80547431a73
+		summarizeBy: none
+		sourceColumn: Message
+
+	column Trace
+		dataType: string
+		lineageTag: 745dff89-b300-4867-b5c6-17c2b9cff34d
+		summarizeBy: none
+		sourceColumn: Trace
+
+	column Commande
+		dataType: string
+		lineageTag: a378ac36-45a1-4d45-b5e5-507813004815
+		summarizeBy: none
+		sourceColumn: Commande
+
+	column Utilisateur
+		dataType: string
+		lineageTag: 6d1b934e-9fe0-47ea-a1f5-ae20c93056b7
+		summarizeBy: none
+		sourceColumn: Utilisateur
+
+	column Montant
+		dataType: double
+		formatString: #,##0.00 €
+		lineageTag: f11392b7-9db2-4c03-aa55-e38560677a33
+		summarizeBy: none
+		sourceColumn: Montant
+
+	column 'Moyen de paiement'
+		dataType: string
+		lineageTag: a2ddbeb9-9a28-46db-8d5d-1e3822fd72c0
+		summarizeBy: none
+		sourceColumn: Moyen de paiement
+
+	column Statut
+		dataType: string
+		lineageTag: ae2623bb-207d-424c-912c-e210263bdf95
+		summarizeBy: none
+		sourceColumn: Statut
+
+	column 'Code HTTP'
+		dataType: int64
+		formatString: 0
+		lineageTag: 91e63cf9-1783-4ec9-9e9d-b33856bf43e6
+		summarizeBy: none
+		sourceColumn: Code HTTP
+
+	column Endpoint
+		dataType: string
+		lineageTag: 83db9125-dc34-4391-96b1-a32ee91b9458
+		summarizeBy: none
+		sourceColumn: Endpoint
+
+	column Produit
+		dataType: string
+		lineageTag: d0066f44-b2a6-4a26-a4d4-778db7081922
+		summarizeBy: none
+		sourceColumn: Produit
+
+	column 'Code erreur'
+		dataType: string
+		lineageTag: 6edad4cc-6261-45ee-993d-c09b23b06d44
+		summarizeBy: none
+		sourceColumn: Code erreur
+
+	column Session
+		dataType: string
+		lineageTag: a600eaf4-333d-4396-97bb-f75c21100678
+		summarizeBy: none
+		sourceColumn: Session
+
+	column Événement
+		dataType: string
+		lineageTag: 5d27f5cf-7beb-4cc8-9a71-acd125af732c
+		summarizeBy: none
+		sourceColumn: Événement
+
+	column 'IP client'
+		dataType: string
+		lineageTag: 44b5ee35-14f2-468e-a996-82c5bc2e1306
+		summarizeBy: none
+		sourceColumn: IP client
+
+	column 'Temps de réponse (ms)'
+		dataType: double
+		formatString: #,##0
+		lineageTag: 39f03ecc-3492-475d-ae33-d0dc0c0468ec
+		summarizeBy: none
+		sourceColumn: Temps de réponse (ms)
+
+	column 'Latence BDD (ms)'
+		dataType: double
+		formatString: #,##0
+		lineageTag: b1355a00-2341-4c3e-b6d4-40fb99c17e19
+		summarizeBy: none
+		sourceColumn: Latence BDD (ms)
+
+	column 'Motif fraude'
+		dataType: string
+		lineageTag: c6dfffcd-970b-467b-aac8-dcba75a9a8b9
+		summarizeBy: none
+		sourceColumn: Motif fraude
+
+	column 'Score de risque'
+		dataType: int64
+		formatString: 0
+		lineageTag: 032a04ab-73c9-4756-97cf-65546b3b9a60
+		summarizeBy: none
+		sourceColumn: Score de risque
+
+	column Import
+		dataType: string
+		lineageTag: 8838e946-03de-4940-94ce-f3eaf7ee7b2e
+		summarizeBy: none
+		sourceColumn: Import
+
+	column Pays
+		dataType: string
+		lineageTag: 890a7307-aeef-4289-8395-a9925dc112ea
+		summarizeBy: none
+		sourceColumn: Pays
+
+	column Ville
+		dataType: string
+		lineageTag: 5ee914cf-1293-48cd-a082-ff5ed32f30e8
+		summarizeBy: none
+		sourceColumn: Ville
+
+	column Latitude
+		dataType: double
+		lineageTag: ac115064-bd28-40d3-bbd7-bc3c5ed87c16
+		summarizeBy: none
+		sourceColumn: Latitude
+
+	column Longitude
+		dataType: double
+		lineageTag: 5b3dba19-ade4-4661-ad5e-4bd2643a0e04
+		summarizeBy: none
+		sourceColumn: Longitude
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 10db7ff9-ac59-435f-9acb-ca4431f4dc37
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Heure
+		dataType: int64
+		formatString: 0
+		lineageTag: fecbcb70-eba1-46df-b9d1-332837a14f4e
+		summarizeBy: none
+		sourceColumn: Heure
+
+	partition Logs = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "logs.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"@timestamp", "level", "service", "log_type", "message", "trace_id", "order_id", "user_id", "amount", "payment_method", "status", "http_status", "endpoint", "product_id", "error_code", "session_id", "event", "client_ip", "response_time_ms", "db_latency_ms", "reason", "risk_score", "file_id", "geo.country_name", "geo.city_name", "geo.latitude", "geo.longitude"}, MissingField.UseNull),
+				    Renamed = Table.RenameColumns(Kept, {{"@timestamp", "Horodatage"}, {"level", "Niveau"}, {"service", "Service"}, {"log_type", "Type de log"}, {"message", "Message"}, {"trace_id", "Trace"}, {"order_id", "Commande"}, {"user_id", "Utilisateur"}, {"amount", "Montant"}, {"payment_method", "Moyen de paiement"}, {"status", "Statut"}, {"http_status", "Code HTTP"}, {"endpoint", "Endpoint"}, {"product_id", "Produit"}, {"error_code", "Code erreur"}, {"session_id", "Session"}, {"event", "Événement"}, {"client_ip", "IP client"}, {"response_time_ms", "Temps de réponse (ms)"}, {"db_latency_ms", "Latence BDD (ms)"}, {"reason", "Motif fraude"}, {"risk_score", "Score de risque"}, {"file_id", "Import"}, {"geo.country_name", "Pays"}, {"geo.city_name", "Ville"}, {"geo.latitude", "Latitude"}, {"geo.longitude", "Longitude"}}),
+				    NoEmpty = Table.TransformColumns(Renamed, {}, each if _ = "" then null else _),
+				    Typed = Table.TransformColumnTypes(NoEmpty, {{"Horodatage", type datetime}, {"Niveau", type text}, {"Service", type text}, {"Type de log", type text}, {"Message", type text}, {"Trace", type text}, {"Commande", type text}, {"Utilisateur", type text}, {"Montant", type number}, {"Moyen de paiement", type text}, {"Statut", type text}, {"Code HTTP", Int64.Type}, {"Endpoint", type text}, {"Produit", type text}, {"Code erreur", type text}, {"Session", type text}, {"Événement", type text}, {"IP client", type text}, {"Temps de réponse (ms)", type number}, {"Latence BDD (ms)", type number}, {"Motif fraude", type text}, {"Score de risque", Int64.Type}, {"Import", type text}, {"Pays", type text}, {"Ville", type text}, {"Latitude", type number}, {"Longitude", type number}}, "en-US"),
+				    WithDate = Table.AddColumn(Typed, "Date", each DateTime.Date([Horodatage]), type date),
+				    WithHour = Table.AddColumn(WithDate, "Heure", each Time.Hour([Horodatage]), Int64.Type)
+				in
+				    WithHour
+

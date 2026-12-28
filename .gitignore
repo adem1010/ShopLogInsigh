@@ -1,0 +1,23 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+htmlcov/
+.coverage
+
+# Données générées à l'exécution
+data/uploads/
+
+# Fichiers Windows / éditeurs
+*:Zone.Identifier
+.vscode/
+.idea/
+
+# Power BI (local)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

@@ -1,0 +1,21 @@
+table Dim_TypeLog
+
+	column 'Type de log'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Type de log
+
+	column 'Processus métier'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Processus métier
+
+	partition Dim_TypeLog = m
+		mode: import
+		source =
+				let
+				    Resultat = #table(type table [#"Type de log" = text, #"Processus métier" = text], {
+				        {"transaction", "Ventes et paiements"}, {"error", "Incidents applicatifs"},
+				        {"performance", "Performance technique"}, {"user_activity", "Parcours client"}, {"fraud", "Fraude"}})
+				in
+				    Resultat
